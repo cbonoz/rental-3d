@@ -107,8 +107,23 @@ export function CameraRig({ spec }: { spec: SceneSpec }) {
     }
     camera.lookAt(new THREE.Vector3(...spec.cameras.intro.target));
     // small debug handle for automated smoke tests / console poking
-    (window as any).__viewerDebug = { camera, walkPos, walkYaw, getControls: () => controls.current };
-  }, [camera, spec]);
+    const project = (x: number, y: number, z: number) => {
+      const v = new THREE.Vector3(x, y, z).project(camera);
+      const rect = gl.domElement.getBoundingClientRect();
+      return {
+        x: rect.left + (v.x * 0.5 + 0.5) * rect.width,
+        y: rect.top + (-v.y * 0.5 + 0.5) * rect.height,
+      };
+    };
+    (window as any).__viewerDebug = {
+      camera,
+      walkPos,
+      walkYaw,
+      getControls: () => controls.current,
+      store: useViewer,
+      project,
+    };
+  }, [camera, gl, spec]);
 
   /* landing: keep orbit disabled */
   useEffect(() => {

@@ -116,7 +116,9 @@ export function createBlobStorage(token: string): StorageBackend {
           .filter((b) => /^listings\/[^/]+\/listing[^/]*\.json$/.test(b.pathname))
           .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime());
         if (specs.length === 0) return null;
-        const r = await fetch(specs[0].url, { cache: "no-store" });
+        // Each spec write gets a unique random-suffix URL, so the default
+        // (cacheable) fetch is always fresh and safe for on-demand static render.
+        const r = await fetch(specs[0].url);
         if (!r.ok) return null;
         const spec = SceneSpecSchema.parse(await r.json());
         return spec.slug === slug ? spec : null;
@@ -161,10 +163,41 @@ export function createBlobStorage(token: string): StorageBackend {
 /* Selection                                                           */
 /* ------------------------------------------------------------------ */
 
-/** Blob storage when a token is configured (Vercel), otherwise local filesystem. */
+/**
+ * Reads merge committed filesystem listings with Blob listings (Blob wins on
+ * conflict); writes always go to Blob. This keeps the committed example(s)
+ * available on Vercel builds where BLOB_READ_WRITE_TOKEN is set but the
+ * example lives in git rather than in Blob.
+ */
+export function createCombinedStorage(
+  root: string,
+  token: string
+): StorageBackend {
+  const fs = createFsStorage(root);
+  const blob = createBlobStorage(token);
+  return {
+    kind: "blob",
+    async listSlugs() {
+      const [fsSlugs, blobSlugs] = await Promise.all([
+        fs.listSlugs().catch(() => [] as string[]),
+        blob.listSlugs().catch(() => [] as string[]),
+      ]);
+      return [...new Set([...fsSlugs, ...blobSlugs])].sort();
+    },
+    async getListing(slug) {
+      const fromBlob = await blob.getListing(slug).catch(() => null);
+      if (fromBlob) return fromBlob;
+      return fs.getListing(slug);
+    },
+    savePhotos: (slug, files) => blob.savePhotos(slug, files),
+    saveListing: (spec) => blob.saveListing(spec),
+  };
+}
+
+/** Blob-backed when a token is configured (Vercel), otherwise local filesystem. */
 export function getStorage(): StorageBackend {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
-  return token ? createBlobStorage(token) : createFsStorage();
+  return token ? createCombinedStorage(process.cwd(), token) : createFsStorage();
 }
 
 export function isValidSlug(slug: string): boolean {

@@ -92,6 +92,10 @@ export function Landing({ spec }: { spec: SceneSpec }) {
             View listing on Airbnb ↗
           </a>
         </div>
+        <p className="landing-interactive">
+          ✋ Interactive inside: click doors, lamps, the faucet, fridge, shower, washer, AC and
+          fire pit to use them.
+        </p>
         <p className="landing-foot">
           Approximate 3D model generated from the listing's text, amenities and room tags — an
           interpretation, not a measured floor plan.
@@ -189,6 +193,10 @@ export function TopBar({ spec }: { spec: SceneSpec }) {
           <ul>
             <li>
               <b>Click a labeled hotspot</b> to fly over, read about it and trigger its animation.
+            </li>
+            <li>
+              <b>Click things directly</b> — doors swing open/closed, lamps switch on/off, and the
+              faucet, fridge, shower, washer, coffee maker, AC and fire pit all respond.
             </li>
             <li>
               <b>Drag</b> to orbit · <b>scroll / pinch</b> to zoom · <b>right-drag</b> (or two fingers)

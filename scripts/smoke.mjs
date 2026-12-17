@@ -118,6 +118,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   watch(page);
+  const stored = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "listings", `${LISTING_SLUG}.json`), "utf8"));
 
   /* home page */
   await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
@@ -173,10 +174,113 @@ try {
   await page.waitForTimeout(1900);
   ok("Esc closes the card and returns to overview", (await page.locator(".detail-card").count()) === 0);
 
+  /* interactive objects: click doors, lamps and fixtures directly in the 3D scene */
+  const clickWorld = async (x, y, z) => {
+    const p = await page.evaluate(([px, py, pz]) => window.__viewerDebug.project(px, py, pz), [x, y, z]);
+    await page.mouse.move(p.x, p.y);
+    await page.waitForTimeout(160);
+    await page.mouse.down();
+    await page.waitForTimeout(60);
+    await page.mouse.up();
+    await page.waitForTimeout(320);
+    return p;
+  };
+  const getObjects = () => page.evaluate(() => window.__viewerDebug.store.getState().objects);
+  const selectHotspot = (id) => page.evaluate((hid) => window.__viewerDebug.store.getState().selectHotspot(hid), id);
+
+  // entrance door: the hotspot opens it; clicking the door swings it closed/back open
+  const entrance = stored.walls
+    .flatMap((w) => w.openings.map((o) => ({ w, o })))
+    .find((x) => x.o.entrance);
+  const eVertical = Math.abs(entrance.w.x2 - entrance.w.x1) < 1e-6;
+  const ew = entrance.w;
+  const eo = entrance.o;
+  const eLen = Math.hypot(ew.x2 - ew.x1, ew.z2 - ew.z1);
+  const ux = (ew.x2 - ew.x1) / eLen;
+  const uz = (ew.z2 - ew.z1) / eLen;
+  const bx = eVertical ? 1 : 0;
+  const bz = eVertical ? 0 : 1;
+  const eSwing = eo.swing ?? 1;
+  const eHx = (eo.hinge ?? "start") === "start" ? 1 : -1;
+  const hingeAlong = (eo.hinge ?? "start") === "start" ? eo.offset : eo.offset + eo.width;
+  const hinge = { x: ew.x1 + ux * hingeAlong, z: ew.z1 + uz * hingeAlong };
+  const eAngle = ((eo.openAngle ?? 80) * Math.PI) / 180;
+  const leafOffset = (eo.width * 0.55) / 2 + 0.08;
+  // where the leaf sits when fully open vs. when closed
+  const leafOpen = {
+    x: hinge.x + eHx * (ux * Math.cos(eAngle) + bx * eSwing * Math.sin(eAngle)) * leafOffset,
+    z: hinge.z + eHx * (uz * Math.cos(eAngle) + bz * eSwing * Math.sin(eAngle)) * leafOffset,
+  };
+  const leafClosed = {
+    x: hinge.x + eHx * ux * leafOffset,
+    z: hinge.z + eHx * uz * leafOffset,
+  };
+  const doorKey = `door:${eo.id}`;
+  await selectHotspot("lock");
+  await page.waitForTimeout(2600);
+  ok("self check-in hotspot opens the entrance door", (await getObjects())[doorKey] === true);
+  await clickWorld(leafOpen.x, 0.85, leafOpen.z);
+  await page.waitForTimeout(900);
+  const doorClosed = (await getObjects())[doorKey] === false;
+  await page.screenshot({ path: path.join(OUT, "interact-door-closed.png") });
+  ok("clicking the open entrance door swings it closed", doorClosed);
+  await clickWorld(leafClosed.x, 0.85, leafClosed.z);
+  await page.waitForTimeout(900);
+  ok("clicking the door again swings it back open", (await getObjects())[doorKey] === true);
+  await page.getByRole("button", { name: /Overview/ }).first().click();
+  await page.waitForTimeout(1700);
+
+  // bedside lamp: hotspot switches it on; clicking the lamp toggles it
+  const tableLamp = stored.props.find((p) => p.kind === "tableLamp");
+  const lampKey = `lamp:${tableLamp.id}`;
+  await selectHotspot("sleeping");
+  await page.waitForTimeout(2500);
+  ok("bed hotspot switches the bedside lamp on", (await getObjects())[lampKey] === true);
+  const hoverPoint = await page.evaluate(
+    ([x, y, z]) => window.__viewerDebug.project(x, y, z),
+    [tableLamp.x, (tableLamp.y ?? 0) + 0.36, tableLamp.z]
+  );
+  await page.mouse.move(hoverPoint.x, hoverPoint.y);
+  await page.waitForTimeout(200);
+  const hoverCursor = await page.evaluate(() => document.querySelector("canvas").style.cursor);
+  ok("hovering an interactive object shows a pointer cursor", hoverCursor === "pointer", `cursor=${hoverCursor}`);
+  await clickWorld(tableLamp.x, (tableLamp.y ?? 0) + 0.36, tableLamp.z);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: path.join(OUT, "interact-lamp-off.png") });
+  ok("clicking the bedside lamp turns it off", (await getObjects())[lampKey] === false);
+  await clickWorld(tableLamp.x, (tableLamp.y ?? 0) + 0.36, tableLamp.z);
+  await page.waitForTimeout(400);
+  ok("clicking the lamp again turns it back on", (await getObjects())[lampKey] === true);
+  await page.getByRole("button", { name: /Overview/ }).first().click();
+  await page.waitForTimeout(1700);
+
+  // kitchen faucet + fridge door
+  const kitchenRun = stored.props.find((p) => p.kind === "kitchenRun");
+  const sinkX = kitchenRun.x - (kitchenRun.w ?? 2.4) * 0.28;
+  const sinkZ = kitchenRun.z - 0.15;
+  await selectHotspot("kitchen");
+  await page.waitForTimeout(2600);
+  await clickWorld(sinkX, 1.07, sinkZ);
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: path.join(OUT, "interact-faucet-on.png") });
+  ok("clicking the kitchen faucet turns the water on", (await getObjects()).faucet === true);
+  await clickWorld(sinkX, 1.07, sinkZ);
+  await page.waitForTimeout(400);
+  ok("clicking the faucet again stops the water", (await getObjects()).faucet === false);
+
+  const fridge = stored.props.find((p) => p.kind === "fridge");
+  const fRot = fridge.rot ?? 0;
+  const fridgeDoor = { x: fridge.x + Math.sin(fRot) * 0.42, z: fridge.z + Math.cos(fRot) * 0.42 };
+  await clickWorld(fridgeDoor.x, 1.25, fridgeDoor.z);
+  await page.waitForTimeout(1100);
+  await page.screenshot({ path: path.join(OUT, "interact-fridge-open.png") });
+  ok("clicking the fridge swings its door open", (await getObjects()).fridge === true);
+  await page.getByRole("button", { name: /Overview/ }).first().click();
+  await page.waitForTimeout(1700);
+
   /* walk mode */
   await page.getByRole("button", { name: /Walk through/ }).click();
   await page.waitForTimeout(1000);
-  const stored = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "listings", `${LISTING_SLUG}.json`), "utf8"));
   const spawn = await page.evaluate(() => {
     const d = window.__viewerDebug;
     return { p: d.walkPos.current.toArray(), yaw: d.walkYaw.current };

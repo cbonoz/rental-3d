@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox, useTexture } from "@react-three/drei";
 import type { Palette, Prop } from "../../shared/schema";
-import { useViewer } from "../store";
+import { useInteract, useObjectOn } from "../interactions";
 import {
   blanketTexture,
   booksTexture,
@@ -201,10 +201,10 @@ export function PropView({ prop, palette }: { prop: Prop; palette: Palette }) {
       body = <Rug prop={prop} palette={palette} />;
       break;
     case "floorLamp":
-      body = <FloorLamp />;
+      body = <FloorLamp propId={prop.id} />;
       break;
     case "tableLamp":
-      body = <TableLamp />;
+      body = <TableLamp propId={prop.id} />;
       break;
     case "plant":
       body = <Plant seed={prop.seed ?? 1} />;
@@ -385,23 +385,64 @@ function Rug({ prop, palette }: { prop: Prop; palette: Palette }) {
   );
 }
 
-function FloorLamp() {
+function FloorLamp({ propId }: { propId: string }) {
+  const key = `lamp:${propId}`;
+  const on = useObjectOn(key, true);
+  const interact = useInteract(key, true);
   return (
-    <group>
+    <group {...interact}>
       <Cyl p={[0, 0.02, 0]} rt={0.18} h={0.04} c="#3a3d3a" metal={0.4} rough={0.5} />
       <Cyl p={[0, 0.8, 0]} rt={0.022} h={1.56} c="#3a3d3a" metal={0.5} rough={0.4} />
-      <Cyl p={[0, 1.64, 0]} rt={0.17} rb={0.25} h={0.32} c="#f6e7c8" seg={24} emissive="#ffd590" ei={0.55} rough={0.9} />
-      <Ball p={[0, 1.6, 0]} rad={0.07} c="#fff2d4" />
+      <Cyl
+        p={[0, 1.64, 0]}
+        rt={0.17}
+        rb={0.25}
+        h={0.32}
+        c={on ? "#fbeed4" : "#c9c1b1"}
+        seg={24}
+        emissive={on ? "#ffd590" : "#000000"}
+        ei={on ? 1.1 : 0}
+        rough={0.9}
+      />
+      <Ball p={[0, 1.6, 0]} rad={0.07} c={on ? "#fff2d4" : "#d5cec0"} />
+      {on && (
+        <pointLight position={[0, 1.58, 0.06]} color="#ffd9a0" intensity={2.4} distance={6} decay={1.8} />
+      )}
+      {/* generous invisible hit area for easy clicking */}
+      <mesh position={[0, 0.95, 0]}>
+        <boxGeometry args={[0.64, 1.95, 0.64]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
     </group>
   );
 }
 
-function TableLamp() {
+function TableLamp({ propId }: { propId: string }) {
+  const key = `lamp:${propId}`;
+  const on = useObjectOn(key, false);
+  const interact = useInteract(key, false);
   return (
-    <group>
+    <group {...interact}>
       <Cyl p={[0, 0.015, 0]} rt={0.075} h={0.03} c="#6b655c" metal={0.3} />
       <Cyl p={[0, 0.16, 0]} rt={0.018} h={0.28} c="#6b655c" metal={0.4} />
-      <Cyl p={[0, 0.36, 0]} rt={0.1} rb={0.16} h={0.22} c="#f7e8cb" seg={20} emissive="#ffd590" ei={0.65} rough={0.9} />
+      <Cyl
+        p={[0, 0.36, 0]}
+        rt={0.1}
+        rb={0.16}
+        h={0.22}
+        c={on ? "#fbeed4" : "#cec7b9"}
+        seg={20}
+        emissive={on ? "#ffd590" : "#000000"}
+        ei={on ? 1.15 : 0}
+        rough={0.9}
+      />
+      {on && (
+        <pointLight position={[0, 0.38, 0.04]} color="#ffd9a0" intensity={1.7} distance={4} decay={1.9} />
+      )}
+      <mesh position={[0, 0.27, 0]}>
+        <boxGeometry args={[0.36, 0.6, 0.36]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
     </group>
   );
 }
@@ -505,6 +546,50 @@ function Laptop() {
 /* Kitchen                                                             */
 /* ------------------------------------------------------------------ */
 
+function FaucetStream({ x, z, on }: { x: number; z: number; on: boolean }) {
+  const drops = useRef<(THREE.Mesh | null)[]>([]);
+  const clock = useRef(0);
+  const data = useMemo(
+    () =>
+      Array.from({ length: 8 }, (_, i) => ({
+        phase: i / 8,
+        off: ((i * 37) % 100) / 100 - 0.5,
+      })),
+    []
+  );
+  useFrame((_, dt) => {
+    if (!on) return;
+    clock.current += Math.min(dt, 0.05);
+    drops.current.forEach((m, i) => {
+      if (!m) return;
+      const p = (clock.current * 2.6 + data[i].phase) % 1;
+      m.position.set(x + data[i].off * 0.03, 1.165 - p * 0.2, z + Math.sin(p * 4 + i) * 0.012);
+      const s = 0.008 + p * 0.006;
+      m.scale.set(s, 0.05 + p * 0.05, s);
+    });
+  });
+  if (!on) return null;
+  return (
+    <group>
+      <mesh position={[x, 1.07, z]}>
+        <cylinderGeometry args={[0.01, 0.013, 0.2, 8]} />
+        <meshBasicMaterial color="#bfe6f4" transparent opacity={0.5} depthWrite={false} />
+      </mesh>
+      {data.map((_, i) => (
+        <mesh
+          key={i}
+          ref={(el) => {
+            drops.current[i] = el;
+          }}
+        >
+          <cylinderGeometry args={[1, 1, 1, 6]} />
+          <meshBasicMaterial color="#e2f5fc" transparent opacity={0.85} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function KitchenRun({ w, palette }: { w: number; palette: Palette }) {
   const cabinet = "#ded7ca";
   const counter = "#efebe2";
@@ -512,6 +597,8 @@ function KitchenRun({ w, palette }: { w: number; palette: Palette }) {
   const divisions = Math.max(1, Math.round(w / 0.58));
   const sinkX = -w * 0.28;
   const stoveX = w * 0.22;
+  const faucetOn = useObjectOn("faucet", false);
+  const faucetInteract = useInteract("faucet", false);
   return (
     <group>
       <B p={[0, 0.43, 0]} s={[w, 0.86, 0.6]} c={cabinet} />
@@ -528,11 +615,19 @@ function KitchenRun({ w, palette }: { w: number; palette: Palette }) {
         if (Math.abs(x - sinkX) < 0.24 || Math.abs(x - stoveX) < 0.3) return null;
         return <B key={i} p={[x, 0.72, 0.315]} s={[0.12, 0.025, 0.025]} c="#4a4d4f" metal={0.6} rough={0.4} cast={false} />;
       })}
-      {/* sink + faucet */}
+      {/* sink + faucet (click the faucet to run the water) */}
       <B p={[sinkX, 0.932, 0.03]} s={[0.46, 0.02, 0.36]} c="#9aa3a8" metal={0.7} rough={0.3} cast={false} />
       <B p={[sinkX, 0.94, 0.03]} s={[0.38, 0.012, 0.28]} c="#6f7a80" metal={0.6} rough={0.35} cast={false} />
-      <Cyl p={[sinkX, 1.06, -0.2]} rt={0.018} h={0.27} c="#8b9499" metal={0.75} rough={0.25} seg={10} />
-      <Cyl p={[sinkX, 1.19, -0.11]} rt={0.016} h={0.18} c="#8b9499" metal={0.75} rough={0.25} seg={10} r={[Math.PI / 2, 0, 0]} />
+      <group {...faucetInteract}>
+        <Cyl p={[sinkX, 1.06, -0.2]} rt={0.018} h={0.27} c="#8b9499" metal={0.75} rough={0.25} seg={10} />
+        <Cyl p={[sinkX, 1.19, -0.11]} rt={0.016} h={0.18} c="#8b9499" metal={0.75} rough={0.25} seg={10} r={[Math.PI / 2, 0, 0]} />
+        <B p={[sinkX + 0.085, 1.05, -0.2]} s={[0.03, 0.12, 0.04]} c={faucetOn ? "#7fb6c9" : "#c9ced1"} metal={0.7} rough={0.3} cast={false} r={[0, 0, faucetOn ? -0.6 : 0]} />
+        <mesh position={[sinkX, 1.07, -0.15]}>
+          <boxGeometry args={[0.3, 0.36, 0.42]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </group>
+      <FaucetStream x={sinkX} z={-0.02} on={faucetOn} />
       {/* stove */}
       <B p={[stoveX, 0.935, 0.02]} s={[0.56, 0.02, 0.46]} c="#2b2d2f" rough={0.35} metal={0.2} cast={false} />
       {[-0.13, 0.13].map((dx) =>
@@ -559,26 +654,88 @@ function KitchenRun({ w, palette }: { w: number; palette: Palette }) {
 }
 
 function Fridge() {
+  // Click the door to swing it open and see the shelves inside.
+  const open = useObjectOn("fridge", false);
+  const interact = useInteract("fridge", false);
+  const door = useRef<THREE.Group>(null);
+  const angle = useRef(0);
+  const light = useRef<THREE.PointLight>(null);
+  useFrame((_, dt) => {
+    const target = open ? 1.95 : 0;
+    angle.current += (target - angle.current) * (1 - Math.exp(-Math.min(dt, 0.05) * 5));
+    if (door.current) door.current.rotation.y = angle.current;
+    if (light.current) light.current.intensity = (angle.current / 1.95) * 1.6;
+  });
   const steel = "#c6cbcd";
+  const inner = "#eef2f3";
+  const shelves = [0.46, 0.94, 1.4];
   return (
     <group>
-      <RB p={[0, 0.93, 0]} s={[0.72, 1.84, 0.7]} c={steel} radius={0.035} rough={0.35} metal={0.55} />
-      <B p={[0, 0.06, 0.32]} s={[0.66, 0.08, 0.05]} c="#4a4d4f" metal={0.4} />
-      <B p={[0, 1.28, 0.353]} s={[0.7, 0.012, 0.01]} c="#8c9296" cast={false} />
-      <B p={[-0.27, 1.52, 0.37]} s={[0.028, 0.34, 0.035]} c="#7d848a" metal={0.7} rough={0.3} />
-      <B p={[-0.27, 0.95, 0.37]} s={[0.028, 0.5, 0.035]} c="#7d848a" metal={0.7} rough={0.3} />
+      {/* cabinet shell with an open front + real cavity */}
+      <B p={[0, 1.8, 0]} s={[0.72, 0.07, 0.7]} c={steel} rough={0.35} metal={0.55} />
+      <B p={[0, 0.07, 0]} s={[0.72, 0.14, 0.7]} c={steel} rough={0.35} metal={0.55} />
+      <B p={[-0.335, 0.93, 0]} s={[0.05, 1.84, 0.7]} c={steel} rough={0.35} metal={0.55} />
+      <B p={[0.335, 0.93, 0]} s={[0.05, 1.84, 0.7]} c={steel} rough={0.35} metal={0.55} />
+      <B p={[0, 0.93, -0.325]} s={[0.72, 1.84, 0.05]} c={steel} rough={0.35} metal={0.55} />
+      <B p={[0, 0.93, 0.02]} s={[0.62, 1.72, 0.012]} c={inner} rough={0.6} cast={false} />
+      {/* shelves + groceries */}
+      {shelves.map((y, i) => (
+        <group key={y}>
+          <B p={[0, y, 0.03]} s={[0.6, 0.022, 0.56]} c="#d7e6ea" op={0.82} rough={0.2} cast={false} />
+          {i === 2 && (
+            <>
+              <B p={[-0.17, y + 0.1, 0.05]} s={[0.16, 0.19, 0.2]} c="#f2efe8" />
+              <B p={[-0.17, y + 0.2, 0.05]} s={[0.16, 0.03, 0.2]} c="#6f8fa8" />
+            </>
+          )}
+          {i === 1 && (
+            <>
+              <Cyl p={[-0.17, y + 0.13, 0.05]} rt={0.05} h={0.24} c="#4f8a55" seg={12} />
+              <Cyl p={[0.04, y + 0.11, 0.0]} rt={0.045} h={0.2} c="#e7a13b" seg={12} />
+              <B p={[0.18, y + 0.06, 0.08]} s={[0.16, 0.1, 0.12]} c="#b34a3d" />
+            </>
+          )}
+          {i === 0 && (
+            <>
+              <RB p={[-0.1, y + 0.08, 0.05]} s={[0.34, 0.13, 0.24]} c="#8fb37a" radius={0.04} />
+              <RB p={[0.18, y + 0.07, 0.02]} s={[0.16, 0.11, 0.2]} c="#f0c35a" radius={0.03} />
+            </>
+          )}
+        </group>
+      ))}
+      <pointLight ref={light} position={[0, 1.55, 0.2]} color="#eaf6ff" intensity={0} distance={2.6} decay={2} />
+      {/* hinged door */}
+      <group ref={door} position={[0.33, 0, 0.35]} {...interact}>
+        <group position={[-0.33, 0.93, 0]}>
+          <RB p={[0, 0, 0.02]} s={[0.7, 1.84, 0.085]} c={steel} radius={0.035} rough={0.35} metal={0.55} />
+          <B p={[0, 0.35, 0.068]} s={[0.68, 0.012, 0.01]} c="#8c9296" cast={false} />
+          <B p={[-0.27, 0.6, 0.085]} s={[0.028, 0.34, 0.035]} c="#7d848a" metal={0.7} rough={0.3} />
+          <B p={[-0.27, 0.0, 0.085]} s={[0.028, 0.5, 0.035]} c="#7d848a" metal={0.7} rough={0.3} />
+          <mesh position={[0, 0, 0.02]}>
+            <boxGeometry args={[0.76, 1.9, 0.24]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+        </group>
+      </group>
     </group>
   );
 }
 
 function CoffeeMaker() {
+  // Click to switch the coffee maker on/off (steam is rendered by Effects).
+  const on = useObjectOn("coffee", false);
+  const interact = useInteract("coffee", false);
   return (
-    <group>
+    <group {...interact}>
       <RB p={[0, 0.16, 0]} s={[0.2, 0.32, 0.21]} c="#2f3336" radius={0.03} rough={0.5} />
       <B p={[0, 0.33, 0.01]} s={[0.2, 0.035, 0.23]} c="#3d4245" rough={0.45} />
       <Cyl p={[0, 0.1, 0.11]} rt={0.055} h={0.13} c="#d9e2e6" rough={0.15} metal={0.1} op={0.85} seg={16} />
       <B p={[0, 0.175, 0.11]} s={[0.09, 0.02, 0.05]} c="#202325" rough={0.4} cast={false} />
-      <Ball p={[0.065, 0.27, 0.115]} rad={0.012} c="#ff5a4a" />
+      <Ball p={[0.065, 0.27, 0.115]} rad={0.012} c={on ? "#ff6a5a" : "#6a4a46"} />
+      <mesh position={[0, 0.19, 0.02]}>
+        <boxGeometry args={[0.34, 0.48, 0.38]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
     </group>
   );
 }
@@ -685,8 +842,10 @@ function Wardrobe({ w, palette }: { w: number; palette: Palette }) {
 function Shower() {
   const frame = "#3c4043";
   const half = 0.46;
+  // Click anywhere on the shower to start/stop the water.
+  const interact = useInteract("shower", false);
   return (
-    <group>
+    <group {...interact}>
       <B p={[0, 0.035, 0]} s={[0.95, 0.07, 0.95]} c="#e9e9e4" rough={0.5} />
       <B p={[0, 0.072, 0]} s={[0.8, 0.01, 0.8]} c="#d9d9d4" rough={0.4} cast={false} />
       {/* glass panels front + both sides */}
@@ -707,6 +866,10 @@ function Shower() {
       <Cyl p={[-0.28, 2.0, -half + 0.34]} rt={0.12} rb={0.1} h={0.025} c="#8b9397" metal={0.7} rough={0.3} seg={22} />
       <Cyl p={[-0.28, 1.15, -half + 0.06]} rt={0.04} h={0.06} c="#c9ced1" metal={0.7} seg={14} r={[Math.PI / 2, 0, 0]} />
       <B p={[0, 0.076, 0]} s={[0.42, 0.004, 0.24]} c="#b9bcbc" cast={false} />
+      <mesh position={[0, 1.05, 0]}>
+        <boxGeometry args={[0.98, 2.05, 0.98]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
     </group>
   );
 }
@@ -744,18 +907,17 @@ function Toilet() {
 }
 
 function LaundryMachine({ prop, variant }: { prop: Prop; variant: "washer" | "dryer" }) {
-  const activeEffect = useViewer((s) => s.activeEffect);
+  void prop;
+  // Click either machine to start/stop the laundry cycle.
+  const active = useObjectOn("washer", false);
+  const interact = useInteract("washer", false);
   const spinner = useRef<THREE.Group>(null);
-  const active =
-    !!activeEffect &&
-    activeEffect.type === "spin" &&
-    Math.hypot(activeEffect.position[0] - prop.x, activeEffect.position[2] - prop.z) < 0.9;
   useFrame((_, dt) => {
     if (active && spinner.current) spinner.current.rotation.z -= Math.min(dt, 0.05) * 7.5;
   });
   const body = "#f1f1ee";
   return (
-    <group>
+    <group {...interact}>
       <RB p={[0, 0.43, 0]} s={[0.62, 0.86, 0.62]} c={body} radius={0.035} rough={0.4} />
       <B p={[0, 0.8, 0.315]} s={[0.52, 0.08, 0.02]} c="#d5d7d5" />
       <Ball p={[0.2, 0.8, 0.33]} rad={0.015} c={active ? "#6ee7a0" : "#9aa39d"} />
@@ -773,6 +935,10 @@ function LaundryMachine({ prop, variant }: { prop: Prop; variant: "washer" | "dr
         )}
       </group>
       <B p={[-0.21, 0.72, 0.33]} s={[0.04, 0.04, 0.02]} c="#8f979c" />
+      <mesh position={[0, 0.45, 0.33]}>
+        <boxGeometry args={[0.66, 0.9, 0.16]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
     </group>
   );
 }
@@ -801,8 +967,11 @@ function Shelf({ w, palette }: { w: number; palette: Palette }) {
 
 function FirePit() {
   const stones = 11;
+  // Starts lit; click the fire pit to put the fire out / relight it.
+  const lit = useObjectOn("firepit", true);
+  const interact = useInteract("firepit", true);
   return (
-    <group>
+    <group {...interact}>
       {Array.from({ length: stones }, (_, i) => {
         const a = (i / stones) * Math.PI * 2;
         return (
@@ -823,7 +992,15 @@ function FirePit() {
       <Cyl p={[0, 0.27, 0]} rt={0.05} h={0.5} c="#7a5638" seg={10} r={[0.5, 0.2, Math.PI / 2]} />
       <mesh position={[0, 0.222, 0]}>
         <cylinderGeometry args={[0.2, 0.2, 0.012, 18]} />
-        <meshStandardMaterial color="#ff7a2a" emissive="#ff6a1a" emissiveIntensity={1.3} />
+        <meshStandardMaterial
+          color={lit ? "#ff7a2a" : "#4a3530"}
+          emissive={lit ? "#ff6a1a" : "#000000"}
+          emissiveIntensity={lit ? 1.3 : 0}
+        />
+      </mesh>
+      <mesh position={[0, 0.3, 0]}>
+        <boxGeometry args={[1.3, 0.62, 1.3]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
     </group>
   );
@@ -957,12 +1134,19 @@ function PhotoFrame({ prop }: { prop: Prop }) {
 }
 
 function ACUnit() {
+  // Click the mini-split to switch airflow on/off.
+  const on = useObjectOn("ac", false);
+  const interact = useInteract("ac", false);
   return (
-    <group>
+    <group {...interact}>
       <RB p={[0, 0, 0.11]} s={[0.95, 0.3, 0.2]} c="#f4f5f2" radius={0.05} rough={0.45} />
-      <B p={[0, -0.095, 0.213]} s={[0.8, 0.035, 0.008]} c="#b9c0c2" cast={false} />
+      <B p={[0, -0.095, 0.213]} s={[0.8, 0.035, 0.008]} c={on ? "#8fc3d6" : "#b9c0c2"} cast={false} />
       <B p={[0, 0.07, 0.213]} s={[0.3, 0.012, 0.008]} c="#cdd3d4" cast={false} />
-      <Ball p={[0.37, 0.07, 0.218]} rad={0.013} c="#6ee7a0" />
+      <Ball p={[0.37, 0.07, 0.218]} rad={0.013} c={on ? "#6ee7a0" : "#9aa39d"} />
+      <mesh position={[0, 0, 0.12]}>
+        <boxGeometry args={[1.0, 0.36, 0.3]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
     </group>
   );
 }

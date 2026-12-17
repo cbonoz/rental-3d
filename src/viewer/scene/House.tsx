@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { Opening, Palette, Room, SceneSpec, Wall } from "../../shared/schema";
 import { useViewer } from "../store";
+import { useInteract, useObjectOn } from "../interactions";
 import {
   deckTexture,
   tileTexture,
@@ -265,19 +266,21 @@ function DoorLeaf({
   sideBLocalZ: number;
   palette: Palette;
 }) {
-  const activeEffect = useViewer((s) => s.activeEffect);
   const hingeStart = (op.hinge ?? "start") === "start";
   const hx = hingeStart ? 1 : -1;
   const hingeX = hingeStart ? op.offset : op.offset + op.width;
   const swing = op.swing ?? 1;
   const openRad = ((op.openAngle ?? 80) * Math.PI) / 180;
   const isEntrance = Boolean(op.entrance);
-  const active = isEntrance && activeEffect?.type === "door";
+  // Doors are directly clickable: interior doors start open, the entrance closed.
+  const defaultOpen = !isEntrance;
+  const open = useObjectOn(`door:${op.id}`, defaultOpen);
+  const interact = useInteract(`door:${op.id}`, defaultOpen);
   const pivot = useRef<THREE.Group>(null);
-  const angle = useRef(isEntrance ? 0 : openRad);
+  const angle = useRef(defaultOpen ? openRad : 0);
 
   useFrame((_, dt) => {
-    const target = isEntrance ? (active ? openRad : 0) : openRad;
+    const target = open ? openRad : 0;
     angle.current += (target - angle.current) * (1 - Math.exp(-Math.min(dt, 0.05) * 4.5));
     if (pivot.current) {
       const a = angle.current;
@@ -294,6 +297,7 @@ function DoorLeaf({
   return (
     <group position={[hingeX, 0, 0]}>
       <group ref={pivot}>
+        <group {...interact}>
         <mesh position={[hx * (w / 2), h / 2, 0]} castShadow receiveShadow>
           <boxGeometry args={[w, h, 0.05]} />
           <meshStandardMaterial color={doorColor} roughness={0.7} />
@@ -328,6 +332,12 @@ function DoorLeaf({
           <sphereGeometry args={[0.032, 12, 12]} />
           <meshStandardMaterial color="#c9a24a" metalness={0.75} roughness={0.3} />
         </mesh>
+        {/* generous invisible hit area so the door is easy to click */}
+        <mesh position={[hx * (w / 2), h / 2, 0]}>
+          <boxGeometry args={[w + 0.14, h + 0.12, 0.24]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+        </group>
       </group>
     </group>
   );

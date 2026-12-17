@@ -14,7 +14,7 @@ function FireFX({ position, active }: { position: Vec3; active: boolean }) {
   const group = useRef<THREE.Group>(null);
   const light = useRef<THREE.PointLight>(null);
   const flames = useRef<(THREE.Mesh | null)[]>([]);
-  const boost = useRef(0);
+  const boost = useRef(active ? 1 : 0);
   const meta = useMemo(
     () => [
       { p: [-0.11, 0.24, 0.0], s: [0.16, 0.32, 0.16], c: "#ff8b2c" },
@@ -27,8 +27,10 @@ function FireFX({ position, active }: { position: Vec3; active: boolean }) {
   );
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime;
-    boost.current += ((active ? 1 : 0) - boost.current) * (1 - Math.exp(-Math.min(dt, 0.05) * 4));
-    const b = 0.62 + boost.current * 0.65;
+    boost.current += ((active ? 1 : 0) - boost.current) * (1 - Math.exp(-Math.min(dt, 0.05) * 5));
+    const level = boost.current;
+    const b = 0.18 + level * 1.08;
+    if (group.current) group.current.visible = level > 0.015;
     flames.current.forEach((m, i) => {
       if (!m) return;
       const m0 = meta[i];
@@ -36,9 +38,10 @@ function FireFX({ position, active }: { position: Vec3; active: boolean }) {
       m.scale.set(m0.s[0] * b * (0.9 + 0.12 * Math.sin(t * 6 + i)), m0.s[1] * b * k, m0.s[2] * b);
       m.position.x = m0.p[0] + Math.sin(t * 4 + i * 2.1) * 0.035;
       m.position.z = m0.p[2] + Math.cos(t * 3.4 + i) * 0.03;
+      (m.material as THREE.MeshBasicMaterial).opacity = Math.min(1, level * 1.25) * 0.88;
     });
     if (light.current) {
-      light.current.intensity = (0.9 + boost.current * 3.4) * (0.86 + 0.14 * Math.sin(t * 11));
+      light.current.intensity = level * 4.3 * (0.86 + 0.14 * Math.sin(t * 11));
     }
   });
   return (
@@ -500,6 +503,7 @@ function Fireflies({ spec }: { spec: SceneSpec }) {
 
 export function Effects({ spec }: { spec: SceneSpec }) {
   const activeEffect = useViewer((s) => s.activeEffect);
+  const objects = useViewer((s) => s.objects);
   const roomOf = (id: string) => spec.rooms.find((r) => r.id === id);
 
   return (
@@ -509,15 +513,36 @@ export function Effects({ spec }: { spec: SceneSpec }) {
         const pos = h.effect.position ?? h.position;
         switch (h.effect.type) {
           case "fire":
-            return <FireFX key={h.id} position={pos} active={active} />;
+            // The fire pit state is shared with clicking the fire pit itself;
+            // fireplaces (other listings) are driven by their hotspot only.
+            return (
+              <FireFX
+                key={h.id}
+                position={pos}
+                active={h.id === "fire-pit" ? (objects.firepit ?? true) : active}
+              />
+            );
           case "steam":
-            return <SteamFX key={h.id} position={pos} active={active} />;
+            return (
+              <SteamFX
+                key={h.id}
+                position={pos}
+                active={h.id === "kitchen" ? Boolean(objects.coffee) : active}
+              />
+            );
           case "water":
-            return <WaterFX key={h.id} position={pos} active={active} />;
+            return (
+              <WaterFX
+                key={h.id}
+                position={pos}
+                active={h.id === "bathroom" ? Boolean(objects.shower) : active}
+              />
+            );
           case "rings":
             return <RingsFX key={h.id} position={pos} active={active} />;
           case "glow":
-            return <GlowFX key={h.id} position={pos} active={active} />;
+            // Lamps produce their own light/glow in Props.tsx from lamp:<propId> state.
+            return null;
           case "shimmer":
             return <ShimmerFX key={h.id} position={pos} active={active} />;
           case "leaves":
@@ -534,7 +559,14 @@ export function Effects({ spec }: { spec: SceneSpec }) {
               dx = vx / len;
               dz = vz / len;
             }
-            return <AirFX key={h.id} position={pos} active={active} direction={[dx, 0, dz]} />;
+            return (
+              <AirFX
+                key={h.id}
+                position={pos}
+                active={h.id === "climate" ? Boolean(objects.ac) : active}
+                direction={[dx, 0, dz]}
+              />
+            );
           }
           default:
             return null;

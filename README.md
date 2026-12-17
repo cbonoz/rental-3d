@@ -41,12 +41,21 @@ bun run generate https://www.airbnb.com/rooms/<id> --save-fixture fixtures/<id>/
 | `POST /api/generate` | Body `{ "url": "https://www.airbnb.com/rooms/…" }`. Fetches the listing, runs the pipeline, downloads photos, saves spec + photos to storage, returns `{ slug, url, title }`. Node runtime. |
 | `/icon.svg` | App icon. |
 
+### Offline generation vs. the input form
+
+Both paths are supported — you do **not** have to pre-generate listings for the input form to work:
+
+- **Input form (`/`) → `POST /api/generate`**: works locally (filesystem storage) and in production on Vercel (Vercel Blob storage, configured below). New listings get a permanent URL `/listings/<slug>` immediately.
+- **Offline CLI (`bun run generate <url> --fixture …`)**: writes `data/listings/<slug>.json` + `public/listings/<slug>/photos/`; commit + push and the listing is pre-rendered at build and added to the home gallery. Good for deterministic/offline/batch runs and for listings you want in git.
+
 ### Storage
 
 `src/lib/storage.ts` has two interchangeable backends:
 
 - **Filesystem** (default, local/self-hosted): `data/listings/<slug>.json` and `public/listings/<slug>/photos/photo-XX.jpg`; stored photo URLs are `/listings/<slug>/photos/…`.
-- **Vercel Blob** (automatic when `BLOB_READ_WRITE_TOKEN` is set): specs and photos are written with `@vercel/blob` under `listings/<slug>/`; stored photo URLs are the blob URLs. This is what makes the in-browser generator work on Vercel, where the filesystem is read-only.
+- **Vercel Blob** (automatic when `BLOB_READ_WRITE_TOKEN` is set): specs and photos are written with `@vercel/blob` under `listings/<slug>/`; stored photo URLs are the blob URLs. This is what makes the in-browser generator work on Vercel, where the serverless filesystem is read-only (writes fail with `ENOENT`/`EROFS` under `/var/task`).
+
+This project's Vercel team has a public Blob store **`rental-3d-blob`** (region `iad1`, `store_psg4LRW4sWCK9rhA`) connected to the `rental-3d` project for Production, Preview and Development, which injects `BLOB_READ_WRITE_TOKEN` automatically.
 
 If a deployment has neither writable disk nor `BLOB_READ_WRITE_TOKEN`, `POST /api/generate` returns a clear 503 explaining how to enable it; the pre-generated/committed walkthroughs still work.
 
@@ -116,6 +125,23 @@ Generated scene:
 
 Viewer features: landing page with real listing photos and stats; overview dollhouse with orbit/zoom/pan; featured labels + compact pins (other-room markers collapse while focused); smooth camera fly-to per hotspot; detail cards with live-effect chips and Prev/Next; room rail; guided 11-step tour with progress bar; first-person walk mode (WASD/arrows, drag to look, Shift to hurry, wall collision with open doorways, deck teleport, touch D-pad); help panel; mobile/portrait framing and 404 page.
 
+### Interactive objects (click things directly in the 3D scene)
+
+Hovering an interactive object shows a pointer cursor; clicking it toggles its state (drag gestures are ignored). Hotspots that talk about an object switch on the same state, and turning an object off clears the matching card.
+
+| Object | Interaction |
+|---|---|
+| Entrance door | Swings open/closed on its hinge (hotspot *Self check-in* opens it) |
+| Interior doors (bedroom, bathroom, utility) | Standard open; click to swing closed and open again |
+| Floor lamp / bedside table lamp | Toggle warm light, glowing shade and real point light off/on (bed hotspot turns the bedside lamp on) |
+| Kitchen faucet | Toggle a running water stream and droplets into the sink |
+| Fridge | Door swings open revealing lit shelves with groceries; closes again |
+| Shower | Click the enclosure to run/stop the shower water (bath hotspot also starts it) |
+| Washer & dryer | Click either machine to start/stop the spinning drum and cycle LED (laundry hotspot also starts it) |
+| Coffee maker | Toggle on/off — LED and rising steam (kitchen hotspot also turns it on) |
+| AC mini-split | Toggle airflow particles on/off (AC hotspot also turns it on) |
+| Fire pit | Lit by default; click to extinguish/relight the flames, glow and flickering firelight (fire-pit hotspot relights it) |
+
 ## CLI
 
 ```
@@ -133,12 +159,15 @@ The Vercel project `rental-3d` is linked to `github.com/cbonoz/rental-3d`, produ
 - https://rental-3d.vercel.app/
 - https://rental-3d.vercel.app/listings/35160747-cozy-vermont-mini-house
 
-Optional environment variables in Vercel:
+Environment in Vercel:
 
-- `BLOB_READ_WRITE_TOKEN` — connect a Vercel Blob store to enable generating new listings from the browser on the deployment. Without it, the form still works locally; in production it shows a clear message explaining that storage isn't configured.
-- `NEXT_PUBLIC_SITE_URL` — overrides the canonical base URL used for metadata/OG images (defaults to `https://rental-3d.vercel.app`).
+- `BLOB_READ_WRITE_TOKEN` — already provided by the connected public Blob store `rental-3d-blob` (Production, Preview, Development), so the home-page input form works on the live deployment: submitting a URL generates the walkthrough, uploads spec + photos to Blob, and redirects to `/listings/<slug>`. Without a Blob token, the form still works locally; in production it returns a clear message instead of a generic failure.
+- `NEXT_PUBLIC_SITE_URL` — optional override for the canonical base URL used in metadata/OG images (defaults to `https://rental-3d.vercel.app`).
 
-To add a listing permanently: run `bun run generate <url>` locally, commit `data/listings/<slug>.json` + `public/listings/<slug>/photos/`, and push (the home gallery and listing route are pre-rendered at build time).
+Ways to publish a listing:
+
+1. **From the live site**: paste the Airbnb URL on https://rental-3d.vercel.app/ — the listing is saved to Blob and immediately available at `/listings/<slug>` (it appears in the home gallery after the next build/redeploy, which happens on the next push).
+2. **Offline + push**: run `bun run generate <url>` locally, commit `data/listings/<slug>.json` + `public/listings/<slug>/photos/`, and push — the home gallery and listing route are pre-rendered at build time.
 
 ## Testing & verification
 
@@ -150,7 +179,7 @@ bun run build                         # next build (Turbopack)
 bun run smoke                         # after build: starts `next start`, drives it in headless Chrome
 ```
 
-`bun run smoke` (Google Chrome; override with `CHROME_PATH`) checks: home hero/form/example card, navigation to `/listings/[slug]`, viewer landing, all 11 hotspot cards + effect chips, focus pin collapse, Esc, walk movement + wall collision + deck teleport + exit, guided tour auto-advance/stop, help panel, unknown-slug 404, mobile home/landing/overview/detail/walk, and fails on any unexpected console/page/network error. Screenshots are written to `.smoke/`.
+`bun run smoke` (Google Chrome; override with `CHROME_PATH`) runs **36 checks**: home hero/form/example card, navigation to `/listings/[slug]`, viewer landing, all 11 hotspot cards + effect chips, focus pin collapse, Esc, **direct object interactions** (clicking the swinging entrance door closed/open, hovering shows pointer cursor, clicking the bedside lamp off/on, faucet water on/off, fridge door open), walk movement + wall collision + deck teleport + exit, guided tour auto-advance/stop, help panel, unknown-slug 404, mobile home/landing/overview/detail/walk, and fails on any unexpected console/page/network error. Screenshots (including interaction shots) are written to `.smoke/`.
 
 ## Limitations & notes
 

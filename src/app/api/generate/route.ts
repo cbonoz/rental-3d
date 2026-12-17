@@ -10,8 +10,16 @@ export const dynamic = "force-dynamic";
 function storageHint(err: any): string | null {
   const code = String(err?.code ?? "");
   const message = String(err?.message ?? "");
-  if (code === "EROFS" || code === "EACCES" || code === "EPERM" || /read-only file system/i.test(message)) {
-    return "This deployment can't write new listings to local disk. Connect a Vercel Blob store (BLOB_READ_WRITE_TOKEN) so generated walkthroughs can be saved, or run `bun run generate <url>` locally and push.";
+  // Vercel's serverless filesystem is read-only (EROFS, or ENOENT when mkdir
+  // tries to create /var/task/public/...). Storage must be writable (Vercel Blob).
+  if (
+    code === "EROFS" ||
+    code === "EACCES" ||
+    code === "EPERM" ||
+    code === "ENOENT" ||
+    /read-only file system/i.test(message)
+  ) {
+    return "This deployment can't write new listings to local disk. Connect a public Vercel Blob store to the project (BLOB_READ_WRITE_TOKEN) so generated walkthroughs can be saved, or run `bun run generate <url>` locally and push.";
   }
   return null;
 }
