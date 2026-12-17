@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Palette } from "../shared/schema";
 
 const baseCache = new Map<string, HTMLCanvasElement>();
 
@@ -173,6 +174,139 @@ export function booksTexture(): THREE.CanvasTexture {
     }
   });
   return toTexture(canvas, 1, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Exterior / interior wall materials                                  */
+/* ------------------------------------------------------------------ */
+
+export interface WallMaterials {
+  interior: THREE.MeshStandardMaterial;
+  exterior: THREE.MeshStandardMaterial;
+  trim: string;
+}
+
+/** Vertical board-and-batten siding (painted exterior boards). */
+function sidingTexture(color: string, rx: number, ry: number): THREE.CanvasTexture {
+  const canvas = makeCanvas(`siding:${color}`, 512, (ctx, s) => {
+    const rand = rng(17);
+    const boards = 8;
+    const bw = s / boards;
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < boards; i++) {
+      ctx.fillStyle = shade(color, (rand() - 0.5) * 0.05);
+      ctx.fillRect(i * bw, 0, bw, s);
+      for (let g = 0; g < 8; g++) {
+        ctx.strokeStyle = `rgba(0,0,0,${0.03 + rand() * 0.03})`;
+        ctx.beginPath();
+        const gx = i * bw + rand() * bw;
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx + (rand() - 0.5) * 3, s);
+        ctx.stroke();
+      }
+      // batten strip on the right edge of each board
+      ctx.fillStyle = shade(color, -0.07);
+      ctx.fillRect((i + 1) * bw - 6, 0, 6, s);
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fillRect((i + 1) * bw - 8, 0, 2, s);
+    }
+  });
+  return toTexture(canvas, rx, ry);
+}
+
+/** Whitewashed horizontal shiplap / plank interior wall. */
+function shiplapTexture(color: string, rx: number, ry: number): THREE.CanvasTexture {
+  const canvas = makeCanvas(`shiplap:${color}`, 512, (ctx, s) => {
+    const rand = rng(29);
+    const planks = 8;
+    const ph = s / planks;
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < planks; i++) {
+      const y = i * ph;
+      ctx.fillStyle = shade(color, (rand() - 0.5) * 0.035);
+      ctx.fillRect(0, y, s, ph);
+      for (let g = 0; g < 10; g++) {
+        ctx.strokeStyle = `rgba(90,65,40,${0.03 + rand() * 0.035})`;
+        ctx.beginPath();
+        const gy = y + rand() * ph;
+        const gx = rand() * s;
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx + 60 + rand() * 160, gy + (rand() - 0.5) * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(60,45,30,0.22)";
+      ctx.fillRect(0, y + ph - 2, s, 2);
+      ctx.fillStyle = "rgba(255,255,255,0.25)";
+      ctx.fillRect(0, y, s, 1.5);
+      // occasional vertical joint
+      if (i % 2 === 1) {
+        ctx.fillStyle = "rgba(60,45,30,0.15)";
+        ctx.fillRect(((i * 173) % s), y, 1.5, ph);
+      }
+    }
+  });
+  return toTexture(canvas, rx, ry);
+}
+
+function brickTexture(color: string, rx: number, ry: number): THREE.CanvasTexture {
+  const canvas = makeCanvas(`brick:${color}`, 512, (ctx, s) => {
+    const rand = rng(53);
+    ctx.fillStyle = "#cfc8bc";
+    ctx.fillRect(0, 0, s, s);
+    const rows = 10;
+    const bh = s / rows;
+    const bw = s / 4;
+    for (let r = 0; r < rows; r++) {
+      const off = r % 2 ? bw / 2 : 0;
+      for (let x = -bw; x < s + bw; x += bw) {
+        ctx.fillStyle = shade(color, (rand() - 0.5) * 0.09);
+        ctx.fillRect(x + off + 3, r * bh + 3, bw - 6, bh - 6);
+      }
+    }
+  });
+  return toTexture(canvas, rx, ry);
+}
+
+/**
+ * Wall materials for the listing's style. Exterior faces use the sampled /
+ * style exterior colour (wood siding for cabin-style homes, plaster, brick);
+ * interior faces use plaster or whitewashed shiplap for cabin-style homes.
+ */
+export function createWallMaterials(palette: Palette): WallMaterials {
+  const style = palette.wallStyle ?? "plaster";
+  const interiorColor = palette.interiorWall ?? palette.plaster;
+  const exteriorColor = palette.exteriorWall ?? palette.plaster;
+  const trim = palette.exteriorTrim ?? "#f6f3ec";
+  if (style === "wood") {
+    return {
+      interior: new THREE.MeshStandardMaterial({
+        map: shiplapTexture(interiorColor, 1.4, 1.4),
+        roughness: 0.9,
+      }),
+      exterior: new THREE.MeshStandardMaterial({
+        map: sidingTexture(exteriorColor, 1.4, 1.0),
+        roughness: 0.85,
+      }),
+      trim,
+    };
+  }
+  if (style === "brick") {
+    return {
+      interior: new THREE.MeshStandardMaterial({ color: interiorColor, roughness: 0.94 }),
+      exterior: new THREE.MeshStandardMaterial({
+        map: brickTexture(exteriorColor, 2.0, 1.0),
+        roughness: 0.92,
+      }),
+      trim,
+    };
+  }
+  return {
+    interior: new THREE.MeshStandardMaterial({ color: interiorColor, roughness: 0.94 }),
+    exterior: new THREE.MeshStandardMaterial({ color: exteriorColor, roughness: 0.93 }),
+    trim,
+  };
 }
 
 export function blanketTexture(accent: string): THREE.CanvasTexture {

@@ -5,14 +5,18 @@ import type { Opening, Palette, Room, SceneSpec, Wall } from "../../shared/schem
 import { useViewer } from "../store";
 import { useInteract, useObjectOn } from "../interactions";
 import {
+  createWallMaterials,
   deckTexture,
   tileTexture,
   woodFloorTexture,
+  type WallMaterials,
 } from "../textures";
 import { PropView } from "./Props";
 
 export function House({ spec }: { spec: SceneSpec }) {
   const viewMode = useViewer((s) => s.viewMode);
+  const wallMats = useMemo(() => createWallMaterials(spec.palette), [spec.palette]);
+  const ceilingColor = spec.palette.interiorWall ?? "#f4f0e7";
   return (
     <group>
       {spec.rooms.map((room) => (
@@ -29,15 +33,15 @@ export function House({ spec }: { spec: SceneSpec }) {
             >
               <planeGeometry args={[room.w, room.d]} />
               <meshStandardMaterial
-                color="#f4f0e7"
-                emissive="#f4f0e7"
+                color={ceilingColor}
+                emissive={ceilingColor}
                 emissiveIntensity={0.32}
                 roughness={1}
               />
             </mesh>
           ))}
       {spec.walls.map((wall) => (
-        <WallMesh key={wall.id} wall={wall} palette={spec.palette} />
+        <WallMesh key={wall.id} wall={wall} palette={spec.palette} mats={wallMats} />
       ))}
       {spec.props.map((prop) => (
         <PropView key={prop.id} prop={prop} palette={spec.palette} />
@@ -118,16 +122,28 @@ function solidBoxesForWall(wall: Wall, length: number): WallBox[] {
   return boxes;
 }
 
-function WallMesh({ wall, palette }: { wall: Wall; palette: Palette }) {
+function WallMesh({ wall, palette, mats }: { wall: Wall; palette: Palette; mats: WallMaterials }) {
   const dx = wall.x2 - wall.x1;
   const dz = wall.z2 - wall.z1;
   const length = Math.hypot(dx, dz);
   const theta = Math.atan2(-dz, dx);
   const boxes = useMemo(() => solidBoxesForWall(wall, length), [wall, length]);
   const T = wall.thickness;
-  // which way is "side B" (positive world axis) in wall-local coordinates?
   // horizontal walls: local +z = world +z (side B); vertical walls: local +z = world -x (side A)
   const sideBLocalZ = Math.abs(dz) > 1e-6 ? -1 : 1;
+
+  // Per-face materials: interior rooms see plaster / shiplap, the outside sees
+  // siding / exterior wall colour. Old specs without side flags fall back to plaster.
+  const matA =
+    wall.sideAEnclosed === undefined ? mats.interior : wall.sideAEnclosed ? mats.interior : mats.exterior;
+  const matB =
+    wall.sideBEnclosed === undefined ? mats.interior : wall.sideBEnclosed ? mats.interior : mats.exterior;
+  const plusZ = sideBLocalZ === -1 ? matA : matB;
+  const minusZ = plusZ === matA ? matB : matA;
+  const boxMats = useMemo(
+    () => [mats.interior, mats.interior, mats.interior, mats.interior, plusZ, minusZ],
+    [mats, plusZ, minusZ]
+  );
 
   return (
     <group position={[wall.x1, 0, wall.z1]} rotation={[0, theta, 0]}>
@@ -135,16 +151,16 @@ function WallMesh({ wall, palette }: { wall: Wall; palette: Palette }) {
         <mesh
           key={i}
           position={[(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, 0]}
+          material={boxMats}
           castShadow
           receiveShadow
         >
           <boxGeometry args={[b.x1 - b.x0, b.y1 - b.y0, T]} />
-          <meshStandardMaterial color={palette.plaster} roughness={0.94} />
         </mesh>
       ))}
       {wall.openings.map((op) =>
         op.type === "window" ? (
-          <WindowUnit key={op.id} op={op} thickness={T} />
+          <WindowUnit key={op.id} op={op} thickness={T} frameColor={mats.trim} />
         ) : op.type === "glassDoor" ? (
           <GlassDoorUnit key={op.id} op={op} thickness={T} />
         ) : (
@@ -164,12 +180,12 @@ function WallMesh({ wall, palette }: { wall: Wall; palette: Palette }) {
   );
 }
 
-function WindowUnit({ op, thickness }: { op: Opening; thickness: number }) {
+function WindowUnit({ op, thickness, frameColor }: { op: Opening; thickness: number; frameColor: string }) {
   const w = op.width;
   const h = op.height;
   const cy = op.sill + h / 2;
   const cx = op.offset + w / 2;
-  const frame = "#f6f3ec";
+  const frame = frameColor;
   const D = thickness + 0.05;
   return (
     <group>

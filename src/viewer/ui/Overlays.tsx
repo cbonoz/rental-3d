@@ -26,6 +26,7 @@ const EFFECT_HINT: Record<EffectType, string | null> = {
   shimmer: "Signature detail sparkling",
   leaves: "Leaves drifting on the breeze",
   ping: "Parking spot pinned",
+  screen: "TV switched on",
   none: null,
 };
 
@@ -93,8 +94,8 @@ export function Landing({ spec }: { spec: SceneSpec }) {
           </a>
         </div>
         <p className="landing-interactive">
-          ✋ Interactive inside: click doors, lamps, the faucet, fridge, shower, washer, AC and
-          fire pit to use them.
+          ✋ Interactive inside: click doors, lamps, the faucet, fridge, shower, washer, TV, AC,
+          stove and fire pit to use them.
         </p>
         <p className="landing-foot">
           Approximate 3D model generated from the listing's text, amenities and room tags — an
@@ -196,7 +197,8 @@ export function TopBar({ spec }: { spec: SceneSpec }) {
             </li>
             <li>
               <b>Click things directly</b> — doors swing open/closed, lamps switch on/off, and the
-              faucet, fridge, shower, washer, coffee maker, AC and fire pit all respond.
+              faucet, fridge, shower, washer, coffee maker, TV, AC, wood stove and fire pit all
+              respond.
             </li>
             <li>
               <b>Drag</b> to orbit · <b>scroll / pinch</b> to zoom · <b>right-drag</b> (or two fingers)

@@ -231,13 +231,13 @@ export function PropView({ prop, palette }: { prop: Prop; palette: Palette }) {
       body = <CoffeeMaker />;
       break;
     case "diningTable":
-      body = <DiningTable palette={palette} />;
+      body = <DiningTable palette={palette} variant={prop.variant} />;
       break;
     case "diningChair":
       body = <DiningChair palette={palette} />;
       break;
     case "bed":
-      body = <Bed palette={palette} />;
+      body = <Bed palette={palette} variant={prop.variant} />;
       break;
     case "nightstand":
       body = <Nightstand />;
@@ -300,6 +300,18 @@ export function PropView({ prop, palette }: { prop: Prop; palette: Palette }) {
       break;
     case "fireplace":
       body = <Fireplace />;
+      break;
+    case "woodStove":
+      body = <WoodStove />;
+      break;
+    case "tv":
+      body = <TV prop={prop} />;
+      break;
+    case "grill":
+      body = <Grill />;
+      break;
+    case "telescope":
+      body = <Telescope />;
       break;
     default:
       body = null;
@@ -740,16 +752,27 @@ function CoffeeMaker() {
   );
 }
 
-function DiningTable({ palette }: { palette: Palette }) {
-  const wood = "#a87a52";
+function DiningTable({ palette, variant }: { palette: Palette; variant?: string }) {
+  const outdoor = variant === "outdoor";
+  const wood = outdoor ? "#a57a4e" : "#a87a52";
+  const base = outdoor ? "#6f5a44" : "#3f3b36";
   return (
     <group>
       <Cyl p={[0, 0.755, 0]} rt={0.56} h={0.05} c={wood} seg={32} rough={0.6} />
-      <Cyl p={[0, 0.38, 0]} rt={0.065} rb={0.09} h={0.72} c="#3f3b36" seg={14} metal={0.3} />
-      <Cyl p={[0, 0.025, 0]} rt={0.3} h={0.05} c="#3f3b36" seg={24} metal={0.3} />
-      <Cyl p={[0.05, 0.83, -0.05]} rt={0.055} rb={0.07} h={0.14} c={palette.accentSoft} seg={16} />
-      <Ball p={[0.05, 0.94, -0.05]} rad={0.06} c={palette.accent} />
-      <Ball p={[0.1, 0.96, -0.02]} rad={0.045} c={palette.accentSoft} />
+      <Cyl p={[0, 0.38, 0]} rt={0.065} rb={0.09} h={0.72} c={base} seg={14} metal={outdoor ? 0 : 0.3} />
+      <Cyl p={[0, 0.025, 0]} rt={0.3} h={0.05} c={base} seg={24} metal={outdoor ? 0 : 0.3} />
+      {outdoor ? (
+        <>
+          <Cyl p={[0.08, 0.83, -0.06]} rt={0.05} rb={0.065} h={0.14} c="#d9cbb8" seg={16} />
+          <Cyl p={[-0.14, 0.795, 0.08]} rt={0.11} h={0.03} c="#e9e2d6" seg={20} />
+        </>
+      ) : (
+        <>
+          <Cyl p={[0.05, 0.83, -0.05]} rt={0.055} rb={0.07} h={0.14} c={palette.accentSoft} seg={16} />
+          <Ball p={[0.05, 0.94, -0.05]} rad={0.06} c={palette.accent} />
+          <Ball p={[0.1, 0.96, -0.02]} rad={0.045} c={palette.accentSoft} />
+        </>
+      )}
     </group>
   );
 }
@@ -777,23 +800,36 @@ function DiningChair({ palette }: { palette: Palette }) {
 /* Bedroom                                                             */
 /* ------------------------------------------------------------------ */
 
-function Bed({ palette }: { palette: Palette }) {
+function Bed({ palette, variant }: { palette: Palette; variant?: string }) {
+  const W = variant === "king" ? 2.0 : variant === "full" ? 1.45 : variant === "twin" ? 1.05 : 1.65;
   const wood = "#b78c62";
   const blanket = useMemo(() => blanketTexture(palette.accent), [palette.accent]);
+  const pillowXs = W >= 1.9 ? [-0.5, 0, 0.5] : W >= 1.5 ? [-0.38, 0.38] : [-0.23, 0.23];
+  const pw = W >= 1.9 ? 0.58 : W >= 1.5 ? 0.66 : 0.42;
+  const legs = [-W / 2 + 0.07, W / 2 - 0.07];
   return (
     <group>
-      <RB p={[0, 0.16, 0]} s={[1.7, 0.26, 2.08]} c={wood} radius={0.03} />
-      <RB p={[0, 0.68, -1.06]} s={[1.8, 0.95, 0.08]} c={wood} radius={0.03} />
-      <RB p={[0, 0.42, 0]} s={[1.6, 0.26, 2.0]} c="#f4f1ea" radius={0.06} rough={0.95} />
-      <RB p={[0, 0.555, 0.3]} s={[1.66, 0.12, 1.42]} c={palette.accentSoft} radius={0.05} rough={0.95} />
+      <RB p={[0, 0.16, 0]} s={[W + 0.1, 0.26, 2.08]} c={wood} radius={0.03} />
+      <RB p={[0, 0.68, -1.06]} s={[W + 0.2, 0.95, 0.08]} c={wood} radius={0.03} />
+      <RB p={[0, 0.42, 0]} s={[W, 0.26, 2.0]} c="#f4f1ea" radius={0.06} rough={0.95} />
+      <RB p={[0, 0.555, 0.3]} s={[W + 0.04, 0.12, 1.42]} c={palette.accentSoft} radius={0.05} rough={0.95} />
       <mesh position={[0, 0.62, 0.84]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[1.62, 0.42]} />
+        <planeGeometry args={[W - 0.06, 0.42]} />
         <meshStandardMaterial map={blanket} roughness={0.95} />
       </mesh>
-      <RB p={[-0.4, 0.64, -0.66]} s={[0.66, 0.15, 0.4]} c="#ffffff" radius={0.07} rough={0.95} r={[0.14, 0.04, 0]} />
-      <RB p={[0.4, 0.64, -0.66]} s={[0.66, 0.15, 0.4]} c="#ffffff" radius={0.07} rough={0.95} r={[0.14, -0.04, 0]} />
-      <RB p={[0.0, 0.63, -0.58]} s={[0.42, 0.13, 0.3]} c={palette.accentSoft} radius={0.06} rough={0.95} r={[0.2, 0, 0]} />
-      {[-0.78, 0.78].map((x) =>
+      {pillowXs.map((x, i) => (
+        <RB
+          key={x}
+          p={[x, 0.64, -0.66]}
+          s={[pw, 0.15, 0.4]}
+          c="#ffffff"
+          radius={0.07}
+          rough={0.95}
+          r={[0.14, i % 2 ? 0.04 : -0.04, 0]}
+        />
+      ))}
+      <RB p={[0.0, 0.63, -0.58]} s={[Math.min(0.42, W * 0.26), 0.13, 0.3]} c={palette.accentSoft} radius={0.06} rough={0.95} r={[0.2, 0, 0]} />
+      {legs.map((x) =>
         [-0.95, 0.95].map((z) => <B key={`${x}${z}`} p={[x, 0.04, z]} s={[0.08, 0.1, 0.08]} c="#6f553c" />)
       )}
     </group>
@@ -1186,12 +1222,159 @@ function HotTub() {
 }
 
 function Fireplace() {
+  const lit = useObjectOn("fireplace", false);
+  const interact = useInteract("fireplace", false);
   return (
-    <group>
+    <group {...interact}>
       <B p={[0, 0.47, 0]} s={[1.4, 0.94, 0.4]} c="#e7e1d6" rough={0.9} />
       <B p={[0, 0.43, 0.205]} s={[0.8, 0.58, 0.03]} c="#1f1c1a" rough={0.9} />
+      <B
+        p={[0, 0.4, 0.222]}
+        s={[0.66, 0.44, 0.012]}
+        c={lit ? "#ff8a3a" : "#2a2623"}
+        emissive={lit ? "#ff6a1a" : "#000000"}
+        ei={lit ? 1.2 : 0}
+        rough={0.4}
+        cast={false}
+      />
       <B p={[0, 0.97, 0.01]} s={[1.52, 0.08, 0.48]} c="#a87a52" />
       <B p={[0, 0.19, 0.19]} s={[0.62, 0.08, 0.12]} c="#6d4a30" />
+      <mesh position={[0, 0.5, 0.1]}>
+        <boxGeometry args={[1.45, 1.05, 0.55]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function WoodStove() {
+  // Click the stove to light it up / put it out.
+  const lit = useObjectOn("fireplace", false);
+  const interact = useInteract("fireplace", false);
+  return (
+    <group {...interact}>
+      {/* hearth pad */}
+      <B p={[0, 0.025, 0.02]} s={[1.05, 0.05, 0.82]} c="#3a3a3c" rough={0.9} />
+      <B p={[0, 0.047, 0.02]} s={[0.98, 0.012, 0.76]} c="#4a4b4e" rough={0.85} cast={false} />
+      {/* legs */}
+      {[-0.24, 0.24].map((x) =>
+        [-0.18, 0.18].map((z) => (
+          <B key={`${x}${z}`} p={[x, 0.11, z]} s={[0.06, 0.12, 0.06]} c="#1e1f21" rough={0.5} metal={0.3} />
+        ))
+      )}
+      {/* cast-iron body */}
+      <RB p={[0, 0.45, 0]} s={[0.66, 0.56, 0.54]} c="#202225" radius={0.04} rough={0.45} metal={0.35} />
+      <B p={[0, 0.74, 0]} s={[0.7, 0.035, 0.58]} c="#2b2d31" rough={0.4} metal={0.4} />
+      {/* glass door + glowing embers */}
+      <B p={[0, 0.44, 0.273]} s={[0.42, 0.34, 0.02]} c="#0f1012" rough={0.3} />
+      <B
+        p={[0, 0.44, 0.286]}
+        s={[0.36, 0.28, 0.012]}
+        c={lit ? "#ff8a3a" : "#2a2623"}
+        emissive={lit ? "#ff6a1a" : "#000000"}
+        ei={lit ? 1.5 : 0}
+        rough={0.4}
+        cast={false}
+      />
+      <Cyl p={[0.22, 0.44, 0.3]} rt={0.018} h={0.24} c="#b9bdc0" metal={0.7} rough={0.3} seg={8} />
+      {/* flue pipe up to the ceiling */}
+      <Cyl p={[0, 0.86, -0.12]} rt={0.11} h={0.1} c="#26282b" metal={0.4} rough={0.4} seg={16} />
+      <Cyl p={[0, 1.7, -0.12]} rt={0.075} rb={0.075} h={1.9} c="#1f2022" rough={0.45} metal={0.4} seg={16} />
+      {/* wood bucket */}
+      <Cyl p={[0.5, 0.17, 0.18]} rt={0.13} rb={0.11} h={0.28} c="#3c3e41" rough={0.6} metal={0.2} seg={16} />
+      {[-0.04, 0.02, 0.07].map((dz, i) => (
+        <Cyl key={i} p={[0.5 + (i - 1) * 0.045, 0.34, 0.18 + dz * 0.4]} rt={0.035} h={0.36} c="#a9855c" seg={8} />
+      ))}
+      <mesh position={[0, 0.45, 0.05]}>
+        <boxGeometry args={[0.95, 1.25, 0.85]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function TV({ prop }: { prop: Prop }) {
+  // Click the TV to switch the screen on/off.
+  const on = useObjectOn("tv", false);
+  const interact = useInteract("tv", false);
+  const w = prop.w ?? 1.1;
+  const h = w * 0.58;
+  return (
+    <group {...interact}>
+      <B p={[0, 0, 0.035]} s={[w, h, 0.055]} c="#15171a" rough={0.4} />
+      <B
+        p={[0, 0, 0.066]}
+        s={[w - 0.05, h - 0.05, 0.012]}
+        c={on ? "#b9dcf2" : "#1d2329"}
+        emissive={on ? "#7fb6dc" : "#000000"}
+        ei={on ? 0.85 : 0}
+        rough={0.25}
+        cast={false}
+      />
+      <B p={[0, -h / 2 - 0.03, 0.04]} s={[0.45, 0.05, 0.14]} c="#2a2c2f" rough={0.5} />
+      <mesh position={[0, 0, 0.08]}>
+        <boxGeometry args={[w + 0.18, h + 0.2, 0.22]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function Grill() {
+  return (
+    <group>
+      {/* cart + lid */}
+      <RB p={[0, 0.62, 0]} s={[0.95, 0.5, 0.52]} c="#2c3034" radius={0.05} rough={0.4} metal={0.5} />
+      <RB p={[0, 0.98, 0]} s={[0.96, 0.24, 0.54]} c="#353a3f" radius={0.09} rough={0.35} metal={0.55} />
+      <Cyl p={[0, 1.07, 0.3]} rt={0.018} h={0.5} c="#c9cdd0" metal={0.7} seg={8} r={[0, 0, Math.PI / 2]} />
+      {/* side shelves */}
+      <B p={[-0.68, 0.88, 0]} s={[0.36, 0.035, 0.5]} c="#3a3e42" rough={0.5} metal={0.4} />
+      <B p={[0.68, 0.88, 0]} s={[0.36, 0.035, 0.5]} c="#3a3e42" rough={0.5} metal={0.4} />
+      {/* legs + wheels */}
+      {[-0.38, 0.38].map((x) =>
+        [-0.19, 0.19].map((z) => (
+          <B key={`${x}${z}`} p={[x, 0.25, z]} s={[0.04, 0.5, 0.04]} c="#2c2e31" rough={0.5} metal={0.4} />
+        ))
+      )}
+      {[-0.38, 0.38].map((x) => (
+        <Cyl key={x} p={[x, 0.08, 0.24]} rt={0.08} h={0.05} c="#1c1d1f" seg={16} r={[0, 0, Math.PI / 2]} />
+      ))}
+      <Cyl p={[0, 0.36, -0.02]} rt={0.13} h={0.36} c="#c8c9c6" seg={16} />
+    </group>
+  );
+}
+
+function Telescope() {
+  const brass = "#b08a4a";
+  const dark = "#24262a";
+  return (
+    <group>
+      {[0, 1, 2].map((i) => {
+        const a = (i / 3) * Math.PI * 2;
+        return (
+          <Cyl
+            key={i}
+            p={[Math.cos(a) * 0.2, 0.48, Math.sin(a) * 0.2]}
+            rt={0.018}
+            h={0.98}
+            c={dark}
+            seg={8}
+            r={[Math.sin(a) * 0.36, 0, -Math.cos(a) * 0.36]}
+          />
+        );
+      })}
+      <Cyl p={[0, 0.95, 0]} rt={0.05} h={0.1} c={dark} seg={12} />
+      {/* brass tube pointing up at the sky */}
+      <group position={[0, 1.22, 0]} rotation={[-0.7, 0.5, 0]}>
+        <Cyl p={[0, 0, 0]} rt={0.075} rb={0.09} h={0.85} c="#e9e4d8" seg={18} r={[0, 0, Math.PI / 2]} />
+        <Cyl p={[0.45, 0, 0]} rt={0.1} rb={0.085} h={0.12} c={brass} seg={18} r={[0, 0, Math.PI / 2]} />
+        <Cyl p={[-0.44, 0, 0]} rt={0.04} h={0.1} c={dark} seg={12} r={[0, 0, Math.PI / 2]} />
+        <Cyl p={[-0.46, 0.14, 0]} rt={0.028} h={0.18} c={dark} seg={10} />
+      </group>
+      <mesh position={[0, 0.8, 0]}>
+        <boxGeometry args={[0.6, 1.6, 0.6]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
     </group>
   );
 }

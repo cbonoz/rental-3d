@@ -5,6 +5,7 @@ import {
   type Hotspot,
   type Listing,
   type Opening,
+  type Palette,
   type Prop,
   type RoomType,
   type SceneSpec,
@@ -265,7 +266,17 @@ type AddProp = (
  * Turn a listing + analysis into a complete, renderable SceneSpec:
  * floor plan, furniture, photos, hotspots, cameras and the guided tour.
  */
-export function buildSceneSpec(listing: Listing, analysis: Analysis): SceneSpec {
+export interface SceneOptions {
+  /** Palette values derived from the listing's photos, merged over the heuristic palette. */
+  paletteOverride?: Partial<Palette>;
+}
+
+export function buildSceneSpec(
+  listing: Listing,
+  analysis: Analysis,
+  options: SceneOptions = {}
+): SceneSpec {
+  const palette: Palette = { ...analysis.palette, ...(options.paletteOverride ?? {}) };
   const flags = analysis.flags;
   const plan = solveFloorPlan(analysis.rooms);
   const byId = new Map(plan.rooms.map((rm) => [rm.id, rm]));
@@ -345,27 +356,50 @@ export function buildSceneSpec(listing: Listing, analysis: Analysis): SceneSpec 
           data.chairSouth = add(room.id, "diningChair", tableX, tableZ + 0.85, { rot: Math.PI });
         }
       }
-      // living zone (south half of an open-plan room, or the whole living room)
+      // living zone (south half of an open-plan room, or the whole living room).
+      // Shallow rooms (e.g. a 16' x 24' cabin) only get the pieces that fit.
+      const roomy = d >= 4.05 && w >= 4.4;
       const sofaX = x0 + w * 0.38;
       const sofaZ = z0 + d - 0.5;
       data.sofa = add(room.id, "sofa", sofaX, sofaZ, { rot: Math.PI });
-      data.rug = add(room.id, "rug", sofaX, sofaZ - 1.0, { w: 2.5, d: 1.95 });
-      data.coffeeTable = add(room.id, "coffeeTable", sofaX, sofaZ - 1.08, { rot: 0 });
-      // armchair sits on the east side of the coffee table, facing the sofa
-      data.armchair = add(room.id, "armchair", x0 + w * 0.7, sofaZ - 0.78, { rot: -Math.PI / 2 });
+      data.rug = add(room.id, "rug", sofaX, sofaZ - Math.min(1.0, d * 0.24), {
+        w: Math.min(2.5, w * 0.46),
+        d: Math.min(1.95, d * 0.45),
+      });
+      data.coffeeTable = add(room.id, "coffeeTable", sofaX, sofaZ - Math.min(1.08, d * 0.27), { rot: 0 });
+      if (roomy) {
+        // armchair sits on the east side of the coffee table, facing the sofa
+        data.armchair = add(room.id, "armchair", x0 + w * 0.7, sofaZ - 0.78, { rot: -Math.PI / 2 });
+      }
       if (flags.hasDesk) {
         // desk tucked on the west wall, south of the kitchen run and north of the doorway
-        const deskZ = z0 + 1.15;
+        const deskZ = z0 + Math.min(1.15, d * 0.32);
         data.desk = add(room.id, "desk", x0 + 0.46, deskZ, { rot: Math.PI / 2, w: 1.1 });
         data.deskChair = add(room.id, "deskChair", x0 + 1.04, deskZ, { rot: -Math.PI / 2 });
         data.laptop = add(room.id, "laptop", x0 + 0.5, deskZ, { y: 0.76, rot: Math.PI / 2 });
       }
-      data.lamp = add(room.id, "floorLamp", sofaX + 1.32, z0 + d - 0.3, { rot: 0 });
+      data.lamp = add(room.id, "floorLamp", sofaX + 1.27, z0 + d - 0.3, { rot: 0 });
       data.plant = add(room.id, "plant", x0 + w - 0.34, z0 + d - 0.32, { rot: 0, seed: 3 });
-      if (!flags.openPlan) {
-        data.bookshelf = add(room.id, "bookshelf", x0 + w - 0.22, z0 + d * 0.34, { rot: -Math.PI / 2, w: 1.15 });
-      } else {
-        data.bookshelf = add(room.id, "bookshelf", x0 + w - 0.22, z0 + d * 0.74, { rot: -Math.PI / 2, w: 1.0 });
+      if (roomy) {
+        data.bookshelf = add(
+          room.id,
+          "bookshelf",
+          x0 + w - 0.22,
+          z0 + d * (flags.openPlan ? 0.74 : 0.34),
+          { rot: -Math.PI / 2, w: flags.openPlan ? 1.0 : 1.15 }
+        );
+      }
+      // A fireplace / wood-burning stove sits on the north wall to the right of the kitchen.
+      if (flags.hasFireplace) {
+        const fx = x0 + w - 1.0;
+        const fz = z0 + 0.42;
+        data.fireplace = add(
+          room.id,
+          analysis.fireplaceKind === "woodStove" ? "woodStove" : "fireplace",
+          fx,
+          fz,
+          { rot: 0 }
+        );
       }
     } else if (room.type === "kitchen") {
       const runLen = clamp(w - 0.9, 1.8, 2.8);
@@ -385,16 +419,40 @@ export function buildSceneSpec(listing: Listing, analysis: Analysis): SceneSpec 
       data.lamp = add(room.id, "floorLamp", x0 + 0.32, z0 + 0.35, { rot: 0 });
       data.sofa = data.table;
     } else if (room.type === "bedroom") {
-      const bedW = 1.65, bedD = 2.05;
+      const isLoft = room.features.includes("loft");
+      const bedKind = analysis.beds?.[room.id]?.kind ?? (isLoft ? "queen" : "king");
+      const bedWidths: Record<string, number> = { king: 2.0, queen: 1.65, full: 1.45, twin: 1.05 };
+      const bedW = bedWidths[bedKind] ?? 1.65;
+      const bedD = isLoft ? 1.95 : 2.05;
       const bedX = x0 + w * 0.5;
-      const bedZ = z0 + 0.34 + bedD / 2;
-      data.bed = add(room.id, "bed", bedX, bedZ, { rot: 0 });
-      data.nightstandL = add(room.id, "nightstand", bedX - bedW / 2 - 0.3, z0 + 0.5, { rot: 0 });
-      data.nightstandR = add(room.id, "nightstand", bedX + bedW / 2 + 0.3, z0 + 0.5, { rot: 0 });
-      data.lamp = add(room.id, "tableLamp", bedX + bedW / 2 + 0.3, z0 + 0.5, { y: 0.52, rot: 0 });
-      data.rug = add(room.id, "rug", bedX, z0 + d * 0.7, { w: 2.2, d: 1.6 });
-      data.wardrobe = add(room.id, "wardrobe", x0 + w - 0.33, z0 + d - 0.82, { rot: -Math.PI / 2, w: 1.2 });
-      data.plant = add(room.id, "plant", x0 + 0.32, z0 + d - 0.32, { rot: 0, seed: 7 });
+      const bedZ = z0 + 0.32 + bedD / 2;
+      data.bed = add(room.id, "bed", bedX, bedZ, { rot: 0, variant: bedKind });
+      data.rug = add(room.id, "rug", bedX, z0 + d * 0.7, {
+        w: Math.min(2.2, w - 0.5),
+        d: Math.min(1.6, d - 0.5),
+      });
+      // Nightstands only when there is room beside the bed (king beds fill tiny rooms).
+      const leftX = bedX - bedW / 2 - 0.23;
+      const rightX = bedX + bedW / 2 + 0.23;
+      const fitsLeft = leftX - 0.22 >= x0 - 0.005;
+      const fitsRight = rightX + 0.22 <= x0 + w + 0.005;
+      data.nightstandL = fitsLeft ? add(room.id, "nightstand", leftX, z0 + 0.5, { rot: 0 }) : null;
+      data.nightstandR = fitsRight ? add(room.id, "nightstand", rightX, z0 + 0.5, { rot: 0 }) : null;
+      if (fitsRight) {
+        data.lamp = add(room.id, "tableLamp", rightX, z0 + 0.5, { y: 0.52, rot: 0 });
+      } else if (fitsLeft) {
+        data.lamp = add(room.id, "tableLamp", leftX, z0 + 0.5, { y: 0.52, rot: 0 });
+      } else {
+        // no space for a nightstand: use a small corner floor lamp
+        data.lamp = add(room.id, "floorLamp", x0 + 0.3, z0 + 0.3, { rot: 0 });
+        data.cornerLamp = true;
+      }
+      if (!isLoft && w >= 3.35 && d >= 3.0) {
+        data.wardrobe = add(room.id, "wardrobe", x0 + w - 0.33, z0 + d - 0.82, { rot: -Math.PI / 2, w: 1.2 });
+      }
+      if (!data.cornerLamp && !isLoft) {
+        data.plant = add(room.id, "plant", x0 + 0.3, z0 + d - 0.3, { rot: 0, seed: 7 });
+      }
     } else if (room.type === "bathroom") {
       const doors = doorSpots(plan, room);
       const door = doors[0]
@@ -484,42 +542,108 @@ export function buildSceneSpec(listing: Listing, analysis: Analysis): SceneSpec 
       if (flags.hasHotTub) {
         data.hotTub = add(room.id, "hotTub", x0 + w - 0.95, z0 + 0.95, {});
       }
-      // keep the path out of the sliding glass door clear: put the pit to one side
-      let doorCx = cx;
+      // keep the path out of the sliding glass door clear: put the pit far from it
+      const doorCenter = { x: cx, z: z0 + 1.2 };
       for (const wall of plan.walls) {
         for (const op of wall.openings) {
           if (op.type === "glassDoor" && op.connects.includes(room.id)) {
-            doorCx = openingCenter(wall, op).x;
+            const c = openingCenter(wall, op);
+            doorCenter.x = c.x;
+            doorCenter.z = c.z;
           }
         }
       }
-      const leftSpace = doorCx - (x0 + 0.9);
-      const rightSpace = x0 + w - 0.9 - doorCx;
-      let pitX = flags.hasPool
-        ? x0 + w * 0.24
-        : leftSpace >= rightSpace
-          ? doorCx - 2.0
-          : doorCx + 2.0;
-      pitX = clamp(pitX, x0 + 0.78, x0 + w - 0.78);
-      const pitZ = z0 + d * 0.6;
+      const pitCandidates: [number, number][] = [
+        [x0 + w * 0.27, z0 + d * 0.64],
+        [x0 + w * 0.73, z0 + d * 0.64],
+        [x0 + w * 0.27, z0 + d * 0.36],
+        [x0 + w * 0.73, z0 + d * 0.36],
+        [x0 + w * 0.5, z0 + d * 0.74],
+      ];
+      const pitBest = pitCandidates
+        .map(([px, pz]) => ({
+          px,
+          pz,
+          ok: px > x0 + 0.95 && px < x0 + w - 0.95 && pz > z0 + 0.95 && pz < z0 + d - 0.95,
+          dist: Math.hypot(px - doorCenter.x, pz - doorCenter.z),
+        }))
+        .filter((c) => c.ok)
+        .sort((a, b) => b.dist - a.dist)[0];
+      const pitSpot: [number, number] = flags.hasPool
+        ? [x0 + w * 0.24, z0 + d * 0.62]
+        : pitBest
+          ? [pitBest.px, pitBest.pz]
+          : [cx, z0 + d * 0.62];
+      const pitX = pitSpot[0];
+      const pitZ = pitSpot[1];
       if (flags.firePit) {
         data.firePit = add(room.id, "firePit", pitX, pitZ, { rot: 0 });
         const chairs: [number, number, number][] = [
           [pitX - 0.95, pitZ, Math.PI / 2],
           [pitX + 0.95, pitZ, -Math.PI / 2],
           [pitX, pitZ + 0.95, Math.PI],
+          [pitX, pitZ - 0.95, 0],
         ];
         data.chairs = chairs
-          .filter(([x, z]) => x > x0 + 0.4 && x < x0 + w - 0.4 && z > z0 + 0.4 && z < z0 + d - 0.4)
+          .filter(
+            ([x, z]) =>
+              x > x0 + 0.4 &&
+              x < x0 + w - 0.4 &&
+              z > z0 + 0.4 &&
+              z < z0 + d - 0.4 &&
+              Math.hypot(x - doorCenter.x, z - doorCenter.z) > 0.9
+          )
           .map(([x, z, rot]) => add(room.id, "outdoorChair", x, z, { rot }));
         if (!data.chairs.length) {
-          data.chairs = [add(room.id, "outdoorChair", pitX, pitZ + 1.0, { rot: Math.PI })];
+          data.chairs = [add(room.id, "outdoorChair", clamp(pitX, x0 + 0.5, x0 + w - 0.5), clamp(pitZ + 0.95, z0 + 0.5, z0 + d - 0.5), { rot: Math.PI })];
         }
       } else {
         data.chairs = [
           add(room.id, "outdoorChair", cx - 0.7, cz, { rot: Math.PI / 2 }),
           add(room.id, "outdoorChair", cx + 0.7, cz, { rot: -Math.PI / 2 }),
         ];
+      }
+
+      // extra deck items requested by the listing's amenities / description
+      const taken: { x: number; z: number; r: number }[] = [];
+      if (data.firePit) taken.push({ x: pitX, z: pitZ, r: 1.2 });
+      if (data.chairs) for (const c of data.chairs) if (c) taken.push({ x: c.x, z: c.z, r: 0.55 });
+      if (data.pool) taken.push({ x: cx, z: cz, r: 2.2 });
+      if (data.hotTub) taken.push({ x: x0 + w - 0.95, z: z0 + 0.95, r: 1.2 });
+      const fitsOutdoor = (px: number, pz: number, r: number) =>
+        px > x0 + r + 0.25 &&
+        px < x0 + w - r - 0.25 &&
+        pz > z0 + r + 0.25 &&
+        pz < z0 + d - r - 0.25 &&
+        Math.hypot(px - doorCenter.x, pz - doorCenter.z) > 1.35 &&
+        !taken.some((t) => Math.hypot(t.x - px, t.z - pz) < t.r + r + 0.2);
+      const deckSpots: [number, number][] = [
+        [0.2, 0.3],
+        [0.8, 0.3],
+        [0.2, 0.72],
+        [0.8, 0.72],
+        [0.5, 0.28],
+        [0.5, 0.78],
+        [0.3, 0.5],
+        [0.7, 0.5],
+      ].map(([fx, fz]) => [x0 + w * fx, z0 + d * fz] as [number, number]);
+      if (flags.outdoorDining) {
+        const spot = deckSpots.find(([px, pz]) => fitsOutdoor(px, pz, 0.95)) ?? [cx, z0 + d * 0.3];
+        const [tx, tz] = spot;
+        data.table = add(room.id, "diningTable", tx, tz, { rot: 0, variant: "outdoor" });
+        data.chairWest = add(room.id, "outdoorChair", tx - 0.85, tz, { rot: Math.PI / 2 });
+        data.chairEast = add(room.id, "outdoorChair", tx + 0.85, tz, { rot: -Math.PI / 2 });
+        taken.push({ x: tx, z: tz, r: 1.3 });
+      }
+      if (flags.bbqGrill) {
+        const spot = deckSpots.find(([px, pz]) => fitsOutdoor(px, pz, 0.55)) ?? [x0 + 0.8, z0 + 0.8];
+        data.grill = add(room.id, "grill", spot[0], spot[1], { rot: 0.5 });
+        taken.push({ x: spot[0], z: spot[1], r: 0.7 });
+      }
+      if (flags.telescope) {
+        const spot = deckSpots.find(([px, pz]) => fitsOutdoor(px, pz, 0.45)) ?? [x0 + w - 0.7, z0 + d - 0.7];
+        data.telescope = add(room.id, "telescope", spot[0], spot[1], { rot: 2.4 });
+        taken.push({ x: spot[0], z: spot[1], r: 0.6 });
       }
       data.lamp = data.firePit ?? data.chairs[0];
       data.sofa = data.lamp;
@@ -554,6 +678,19 @@ export function buildSceneSpec(listing: Listing, analysis: Analysis): SceneSpec 
       reservedSpots.push({ wallId: spot.wall.id, x: spot.x, z: spot.z, radius: 0.65 });
     }
   }
+
+  /* ---------------- wall-mounted TV (when the listing has one) ---------------- */
+  if (flags.hasTv) {
+    const tvSpot =
+      nonKitchenSpots.find((s) => s.len >= 1.3 && !isReserved(s, 0.55)) ??
+      nonKitchenSpots.find((s) => s.len >= 1.0 && !isReserved(s, 0.5));
+    if (tvSpot) {
+      const tv = add(mainRoom.id, "tv", tvSpot.x, tvSpot.z, { y: 1.52, rot: tvSpot.rot, w: 1.1 });
+      D[mainRoom.id].tv = tv;
+      reservedSpots.push({ wallId: tvSpot.wall.id, x: tvSpot.x, z: tvSpot.z, radius: 0.7 });
+    }
+  }
+
   function roomHasKitchen(rm: PlacedRoom): boolean {
     return rm.features.includes("kitchen");
   }
@@ -763,13 +900,29 @@ export function buildSceneSpec(listing: Listing, analysis: Analysis): SceneSpec 
         );
         break;
       }
+      case "loft": {
+        const bed = d.bed ?? { x: rc[0], z: rc[2] };
+        anchor = vec(bed.x, 1.25, bed.z);
+        effect = d.lamp
+          ? { type: "glow", position: vec(d.lamp.x, 0.92, d.lamp.z) }
+          : { type: "none" };
+        const bedInfo = analysis.beds?.[room.id];
+        description = joinText(
+          `Loft sleeping area — ${bedInfo?.facts ?? "second bed"}.`,
+          room.description,
+          listTitles(/extra pillows|blankets|linens|hangers/i)
+        );
+        break;
+      }
       case "bathroom": {
         const sh = d.shower ?? { x: rc[0], z: rc[2] };
         anchor = vec(sh.x, 1.55, sh.z);
         effect = { type: "water", position: vec(sh.x, 1.98, sh.z) };
         description = joinText(
           findSentence(/bathroom|shower/i) ?? "Bathroom with shower, sink and toilet.",
-          listTitles(/shampoo|body soap|hot water|shower|bathtub|hair dryer/i)
+          listTitles(
+            /^(shampoo|conditioner|body soap|shower gel|hot water|hair dryer|bidet|bathtub)$/i
+          )
         );
         break;
       }
@@ -790,6 +943,16 @@ export function buildSceneSpec(listing: Listing, analysis: Analysis): SceneSpec 
         description =
           findSentence(/wi-?fi|internet/i) ??
           "Wi-Fi is available throughout the home — good for remote work or streaming.";
+        break;
+      }
+      case "tv": {
+        const tv = d.tv ?? { x: room.x + room.w / 2, z: room.z + 0.35 };
+        anchor = vec(tv.x, 1.5, tv.z + 0.1);
+        effect = { type: "screen", position: anchor };
+        description = joinText(
+          "Stream your favourites on the smart TV.",
+          listTitles(/hdtv|\btv\b|television|sound system|streaming|netflix|hulu/i)
+        );
         break;
       }
       case "climate": {
@@ -873,14 +1036,16 @@ export function buildSceneSpec(listing: Listing, analysis: Analysis): SceneSpec 
         break;
       }
       case "fireplace": {
-        const s = d.sofa ?? { x: rc[0], z: rc[2] };
-        anchor = vec(room.x + room.w * 0.5, 1.1, room.z + 0.55);
-        effect = { type: "fire", position: vec(room.x + room.w * 0.5, 0.3, room.z + 0.45) };
-        if (!d.fireplace) {
-          d.fireplace = add(room.id, "fireplace", room.x + room.w * 0.5, room.z + 0.36, { rot: 0 });
-        }
-        void s;
-        description = joinText("Cosy up by the fireplace.", listTitles(/fireplace|indoor fireplace/i));
+        const stove = analysis.fireplaceKind === "woodStove";
+        const fp = d.fireplace ?? { x: room.x + room.w * 0.5, z: room.z + 0.42 };
+        anchor = vec(fp.x, stove ? 0.92 : 1.05, fp.z + 0.08);
+        effect = { type: "fire", position: vec(fp.x, stove ? 0.42 : 0.34, fp.z + 0.14) };
+        description = joinText(
+          analysis.tourBlurbs["__stoveHighlight"],
+          findSentence(/wood[- ]?(?:burning|stove)|fireplace/i) ??
+            (stove ? "A wood-burning stove keeps the cabin cosy." : "Cosy up by the fireplace."),
+          listTitles(/fireplace|wood-burning|heating/i)
+        );
         break;
       }
       default:
@@ -1045,7 +1210,7 @@ export function buildSceneSpec(listing: Listing, analysis: Analysis): SceneSpec 
     location: listing.location.fullName ?? listing.location.name,
     stats,
     highlights: listing.highlights,
-    palette: analysis.palette,
+    palette,
     rooms: plan.rooms.map((room) => ({
       id: room.id,
       name: room.name,

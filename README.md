@@ -125,6 +125,30 @@ Generated scene:
 
 Viewer features: landing page with real listing photos and stats; overview dollhouse with orbit/zoom/pan; featured labels + compact pins (other-room markers collapse while focused); smooth camera fly-to per hotspot; detail cards with live-effect chips and Prev/Next; room rail; guided 11-step tour with progress bar; first-person walk mode (WASD/arrows, drag to look, Shift to hurry, wall collision with open doorways, deck teleport, touch D-pad); help panel; mobile/portrait framing and 404 page.
 
+### How the 3D scene adapts to each listing
+
+Two small cabins should not produce the same dollhouse. The analyzer now reads more of the listing (photo room tags, amenities, description, dimensions, highlights) and the layout solver is seeded per listing:
+
+| Signal | Effect on the 3D model |
+|---|---|
+| Photo room tags | `Laundry_room` tags create a Laundry room even when the description doesn't mention one; room photos are picked from matching tags; the main landscape `Exterior` photo is sampled for the exterior wall colour (via pure-JS JPEG sampling in `src/pipeline/imagePalette.ts`) |
+| Sleeping arrangement | Primary bed type sets the bed's size + label (king vs queen vs double vs twin); a second bed in a described **loft** becomes a separate "Loft · Queen bed" room with its own hotspot |
+| Stated size + dimensions | Interior floor area scales with the stated ft² (prefers an explicit "total of … sq. ft."); explicit dimensions like `16' x 24'` set the main room's aspect ratio; outdoor decks no longer shrink with interior scaling |
+| Amenities + description | Wood-burning stove (or fireplace), TV, outdoor dining table + chairs, BBQ grill, telescope/stargazing, wrap-around cedar deck size, fast-Wi-Fi label from the amenity title, laundry room, half/extra bathroom counts, pool/hot tub, fireplace… |
+| Style inference | Title/description keywords pick a style: `cabin` → painted board-and-batten exterior + whitewashed shiplap interior + cedar deck; `plaster` stays white plaster; also coastal / desert / brick-loft presets |
+| Listing-seeded layout | A stable hash of listing id + title shuffles which sides of their neighbour rooms are placed on (decks stay camera-facing south), so similar cabins get different footprints while remaining compact and connected |
+
+**Example — Cozy Vermont mini-house vs Little Apple Cabin** (both 1-bed/1-bath tiny homes for 2):
+
+| | Cozy Vermont mini-house | Little Apple Cabin |
+|---|---|---|
+| Style / exterior | White sculptural plaster (plaster palette) | Cabin: navy board-and-batten `#4b5c7c` sampled from its exterior photo, whitewashed shiplap interior, warm cedar/leather accent |
+| Shape | 570 ft², default proportions | 512 ft² total, main space 16' × 24' (aspect ≈ 1.5) |
+| Rooms (6 vs 5) | Living·Kitchen·Dining, Bedroom, Bathroom, Utility, Backyard (no loft) | Living·Kitchen·Dining, Bedroom · King bed, **Loft · Queen bed**, Bathroom, Utility, **Wrap-around cedar deck** (7.4×4.2 m) |
+| Signature props | Sculptural plaster feature, queen bed, no TV | **Wood-burning stove** with flue, **king bed + loft queen bed**, **TV**, **outdoor dining set**, **BBQ grill**, **telescope**, cedar deck, no wardrobe in the tiny bedroom |
+| Hotspots | 11 | 13 (adds Loft · Queen bed, Smart TV & streaming, Wood-burning stove, Fast Wi-Fi – 106 Mbps, Laundry) |
+| Footprint | Compact cluster with bedroom east, bath/utility north, deck south (16 walls) | T-shaped plan: bedrooms + bath/utility to the north/west, main in the centre, big deck south (20 walls) |
+
 ### Interactive objects (click things directly in the 3D scene)
 
 Hovering an interactive object shows a pointer cursor; clicking it toggles its state (drag gestures are ignored). Hotspots that talk about an object switch on the same state, and turning an object off clears the matching card.
@@ -141,6 +165,8 @@ Hovering an interactive object shows a pointer cursor; clicking it toggles its s
 | Coffee maker | Toggle on/off — LED and rising steam (kitchen hotspot also turns it on) |
 | AC mini-split | Toggle airflow particles on/off (AC hotspot also turns it on) |
 | Fire pit | Lit by default; click to extinguish/relight the flames, glow and flickering firelight (fire-pit hotspot relights it) |
+| Wood-burning stove / fireplace | Click to light it up / put it out; the *Wood-burning stove* hotspot also lights it |
+| TV | Click the screen to toggle it on/off; the *Smart TV & streaming* hotspot switches it on |
 
 ## CLI
 
@@ -172,12 +198,15 @@ Ways to publish a listing:
 ## Testing & verification
 
 ```bash
-bun test                              # 23 tests: fetch/parse, analysis, floor-plan invariants, scene spec, emit
+bun test                              # 32 tests across 5 files: fetch/parse, analysis, floor-plan invariants,
+                                      # scene spec, emit, and listing-variation / image-palette tests
 LIVE_AIRBNB_TEST=1 bun test           # also fetches the real listing live (opt-in, network)
 bun run typecheck                     # tsc --noEmit (strict)
 bun run build                         # next build (Turbopack)
 bun run smoke                         # after build: starts `next start`, drives it in headless Chrome
 ```
+
+`tests/variation.test.ts` guards the image/data-driven behaviour against regressions: cabin facts (512 ft², 16'×24', loft, king/queen beds, wood stove, TV, deck features), photo-sampled navy exterior colour from the real exterior photo, different footprints/hotspots/props vs. the Vermont example, wall interior/exterior face flags, and clean hotspot copy.
 
 `bun run smoke` (Google Chrome; override with `CHROME_PATH`) runs **36 checks**: home hero/form/example card, navigation to `/listings/[slug]`, viewer landing, all 11 hotspot cards + effect chips, focus pin collapse, Esc, **direct object interactions** (clicking the swinging entrance door closed/open, hovering shows pointer cursor, clicking the bedside lamp off/on, faucet water on/off, fridge door open), walk movement + wall collision + deck teleport + exit, guided tour auto-advance/stop, help panel, unknown-slug 404, mobile home/landing/overview/detail/walk, and fails on any unexpected console/page/network error. Screenshots (including interaction shots) are written to `.smoke/`.
 

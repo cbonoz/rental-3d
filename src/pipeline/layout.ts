@@ -182,7 +182,8 @@ export function solveFloorPlan(hints: RoomHint[]): FloorPlan {
             } else {
               score += sharedWithE * 2;
             }
-            if (hint.preferSide === side) score += isOutdoor ? 6 : 4;
+            // Side preference is strong enough to beat small compactness gains.
+            if (hint.preferSide === side) score += isOutdoor ? 16 : 12;
             score += sharedWithE * 2;
             score += Math.min(touchCount, 2) * 2;
             score -= growth * 0.35;
@@ -321,6 +322,8 @@ export function buildWalls(rooms: PlacedRoom[]): { walls: Wall[]; doorways: Door
       thickness: WALL_THICKNESS,
       roomIds: [...new Set(ids)],
       exterior,
+      sideAEnclosed: Boolean(enclosedA),
+      sideBEnclosed: Boolean(enclosedB),
       openings: [],
     };
   });
@@ -366,6 +369,14 @@ export function buildWalls(rooms: PlacedRoom[]): { walls: Wall[]; doorways: Door
     const len = wallLen(e.wall);
     const width = r(clamp(len - 0.6, 0.85, 1.05));
     const offset = r((len - width) / 2);
+    // Open doors into private rooms (bedroom / bath / laundry) so they never
+    // block sightlines in the main living space. Side B is the positive axis side.
+    const s = rawSides[walls.indexOf(e.wall)];
+    const typeOf = (id?: string | null) => rooms.find((rm) => rm.id === id)?.type;
+    const isPrivate = (t?: string) => t === "bedroom" || t === "bathroom" || t === "utility";
+    const aPrivate = isPrivate(typeOf(s.sideA.enclosed));
+    const bPrivate = isPrivate(typeOf(s.sideB.enclosed));
+    const swing: 1 | -1 = bPrivate && !aPrivate ? 1 : aPrivate && !bPrivate ? -1 : 1;
     addOpening(e.wall, {
       id: nextId("d"),
       type: "door",
@@ -375,7 +386,7 @@ export function buildWalls(rooms: PlacedRoom[]): { walls: Wall[]; doorways: Door
       sill: 0,
       leaf: true,
       hinge: "start",
-      swing: 1,
+      swing,
       openAngle: 100,
       connects: [e.a, e.b],
     });
@@ -478,6 +489,8 @@ export function buildWalls(rooms: PlacedRoom[]): { walls: Wall[]; doorways: Door
     const room = rooms.find((rm) => rm.id === enc);
     const isBath = room?.type === "bathroom";
     const isUtility = room?.type === "utility";
+    // Tiny bathrooms/laundries need their wall space for fixtures; skip windows on short walls.
+    if ((isBath || isUtility) && len < 2.6) return;
     const horizontal = Math.abs(wall.z2 - wall.z1) < 1e-6;
     const behindKitchen =
       Boolean(room?.features.includes("kitchen")) && horizontal && Math.abs(wall.z1 - room!.z) < 1e-3;

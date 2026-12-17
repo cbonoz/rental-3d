@@ -513,13 +513,18 @@ export function Effects({ spec }: { spec: SceneSpec }) {
         const pos = h.effect.position ?? h.position;
         switch (h.effect.type) {
           case "fire":
-            // The fire pit state is shared with clicking the fire pit itself;
-            // fireplaces (other listings) are driven by their hotspot only.
+            // Fire pit and indoor fireplace/stove share state with clicking the object itself.
             return (
               <FireFX
                 key={h.id}
                 position={pos}
-                active={h.id === "fire-pit" ? (objects.firepit ?? true) : active}
+                active={
+                  h.id === "fire-pit"
+                    ? (objects.firepit ?? true)
+                    : h.id === "fireplace"
+                      ? Boolean(objects.fireplace)
+                      : active
+                }
               />
             );
           case "steam":

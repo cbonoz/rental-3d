@@ -38,7 +38,7 @@
  ],
  "highlights": [
   {
-   "title": "Top 5% of homes",
+   "title": "Top 10% of homes",
    "body": "This home is highly ranked based on ratings, reviews, and reliability."
   },
   {
@@ -52,10 +52,6 @@
   {
    "title": "Cozy and peaceful, guests say",
    "body": "A couple of guests describe completed repeat stays, while many others mention the home's cozy, peaceful feel."
-  },
-  {
-   "title": "Hosted by Mark",
-   "body": "Superhost · 8 years hosting"
   }
  ],
  "palette": {
@@ -75,8 +71,8 @@
    "id": "main",
    "name": "Living · Kitchen · Dining",
    "type": "main",
-   "x": -4.65,
-   "z": -4.1,
+   "x": -4.55,
+   "z": -3,
    "w": 5.6,
    "d": 4.6,
    "height": 2.7,
@@ -96,8 +92,8 @@
    "id": "bedroom-1",
    "name": "Bedroom · Queen bed",
    "type": "bedroom",
-   "x": 0.95,
-   "z": -4.1,
+   "x": 1.05,
+   "z": -3,
    "w": 3.5,
    "d": 3.2,
    "height": 2.7,
@@ -113,8 +109,8 @@
    "id": "bathroom-1",
    "name": "Bathroom",
    "type": "bathroom",
-   "x": 0.95,
-   "z": -0.9,
+   "x": 1.05,
+   "z": -5.2,
    "w": 2.5,
    "d": 2.2,
    "height": 2.7,
@@ -130,8 +126,8 @@
    "id": "utility-1",
    "name": "Utility · Laundry",
    "type": "utility",
-   "x": 3.45,
-   "z": -0.9,
+   "x": -0.75,
+   "z": -4.7,
    "w": 1.8,
    "d": 1.7,
    "height": 2.7,
@@ -147,8 +143,8 @@
    "id": "outdoor-1",
    "name": "Backyard · Fire pit",
    "type": "outdoor",
-   "x": -5.25,
-   "z": 0.5,
+   "x": -4.55,
+   "z": 1.6,
    "w": 6.2,
    "d": 3.6,
    "height": 2.7,
@@ -165,16 +161,18 @@
  "walls": [
   {
    "id": "w1",
-   "x1": -4.65,
-   "z1": -4.1,
-   "x2": -4.65,
-   "z2": 0.5,
+   "x1": -4.55,
+   "z1": -3,
+   "x2": -4.55,
+   "z2": 1.6,
    "height": 2.7,
    "thickness": 0.16,
    "roomIds": [
     "main"
    ],
    "exterior": true,
+   "sideAEnclosed": false,
+   "sideBEnclosed": true,
    "openings": [
     {
      "id": "door5",
@@ -196,10 +194,59 @@
   },
   {
    "id": "w2",
-   "x1": 0.95,
-   "z1": -4.1,
-   "x2": 0.95,
-   "z2": -0.9,
+   "x1": -0.75,
+   "z1": -4.7,
+   "x2": -0.75,
+   "z2": -3,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "utility-1"
+   ],
+   "exterior": true,
+   "sideAEnclosed": false,
+   "sideBEnclosed": true,
+   "openings": []
+  },
+  {
+   "id": "w3",
+   "x1": 1.05,
+   "z1": -5.2,
+   "x2": 1.05,
+   "z2": -4.7,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bathroom-1"
+   ],
+   "exterior": true,
+   "sideAEnclosed": false,
+   "sideBEnclosed": true,
+   "openings": []
+  },
+  {
+   "id": "w4",
+   "x1": 1.05,
+   "z1": -4.7,
+   "x2": 1.05,
+   "z2": -3,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "utility-1",
+    "bathroom-1"
+   ],
+   "exterior": false,
+   "sideAEnclosed": true,
+   "sideBEnclosed": true,
+   "openings": []
+  },
+  {
+   "id": "w5",
+   "x1": 1.05,
+   "z1": -3,
+   "x2": 1.05,
+   "z2": 0.2,
    "height": 2.7,
    "thickness": 0.16,
    "roomIds": [
@@ -207,6 +254,8 @@
     "bedroom-1"
    ],
    "exterior": false,
+   "sideAEnclosed": true,
+   "sideBEnclosed": true,
    "openings": [
     {
      "id": "d1",
@@ -227,93 +276,51 @@
    ]
   },
   {
-   "id": "w3",
-   "x1": 0.95,
-   "z1": -0.9,
-   "x2": 0.95,
-   "z2": 0.5,
-   "height": 2.7,
-   "thickness": 0.16,
-   "roomIds": [
-    "main",
-    "bathroom-1"
-   ],
-   "exterior": false,
-   "openings": []
-  },
-  {
-   "id": "w4",
-   "x1": 0.95,
-   "z1": 0.5,
-   "x2": 0.95,
-   "z2": 1.3,
-   "height": 2.7,
-   "thickness": 0.16,
-   "roomIds": [
-    "bathroom-1",
-    "outdoor-1"
-   ],
-   "exterior": true,
-   "openings": []
-  },
-  {
-   "id": "w5",
-   "x1": 3.45,
-   "z1": -0.9,
-   "x2": 3.45,
-   "z2": 0.8,
-   "height": 2.7,
-   "thickness": 0.16,
-   "roomIds": [
-    "bathroom-1",
-    "utility-1"
-   ],
-   "exterior": false,
-   "openings": [
-    {
-     "id": "d3",
-     "type": "door",
-     "offset": 0.325,
-     "width": 1.05,
-     "height": 2.05,
-     "sill": 0,
-     "leaf": true,
-     "hinge": "start",
-     "swing": 1,
-     "openAngle": 100,
-     "connects": [
-      "bathroom-1",
-      "utility-1"
-     ]
-    }
-   ]
-  },
-  {
    "id": "w6",
-   "x1": 3.45,
-   "z1": 0.8,
-   "x2": 3.45,
-   "z2": 1.3,
+   "x1": 1.05,
+   "z1": 0.2,
+   "x2": 1.05,
+   "z2": 1.6,
    "height": 2.7,
    "thickness": 0.16,
    "roomIds": [
-    "bathroom-1"
+    "main"
    ],
    "exterior": true,
+   "sideAEnclosed": true,
+   "sideBEnclosed": false,
    "openings": []
   },
   {
    "id": "w7",
-   "x1": 4.45,
-   "z1": -4.1,
-   "x2": 4.45,
-   "z2": -0.9,
+   "x1": 3.55,
+   "z1": -5.2,
+   "x2": 3.55,
+   "z2": -3,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bathroom-1"
+   ],
+   "exterior": true,
+   "sideAEnclosed": true,
+   "sideBEnclosed": false,
+   "openings": []
+  },
+  {
+   "id": "w8",
+   "x1": 4.55,
+   "z1": -3,
+   "x2": 4.55,
+   "z2": 0.2,
    "height": 2.7,
    "thickness": 0.16,
    "roomIds": [
     "bedroom-1"
    ],
    "exterior": true,
+   "sideAEnclosed": true,
+   "sideBEnclosed": false,
    "openings": [
     {
      "id": "win6",
@@ -329,60 +336,57 @@
    ]
   },
   {
-   "id": "w8",
-   "x1": 5.25,
-   "z1": -0.9,
-   "x2": 5.25,
-   "z2": 0.8,
+   "id": "w9",
+   "x1": 1.05,
+   "z1": -5.2,
+   "x2": 3.55,
+   "z2": -5.2,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bathroom-1"
+   ],
+   "exterior": true,
+   "sideAEnclosed": false,
+   "sideBEnclosed": true,
+   "openings": []
+  },
+  {
+   "id": "w10",
+   "x1": -0.75,
+   "z1": -4.7,
+   "x2": 1.05,
+   "z2": -4.7,
    "height": 2.7,
    "thickness": 0.16,
    "roomIds": [
     "utility-1"
    ],
    "exterior": true,
-   "openings": [
-    {
-     "id": "win7",
-     "type": "window",
-     "offset": 0.5,
-     "width": 0.7,
-     "height": 0.8,
-     "sill": 1.45,
-     "connects": [
-      "utility-1"
-     ]
-    }
-   ]
+   "sideAEnclosed": false,
+   "sideBEnclosed": true,
+   "openings": []
   },
   {
-   "id": "w9",
-   "x1": -4.65,
-   "z1": -4.1,
-   "x2": 0.95,
-   "z2": -4.1,
+   "id": "w11",
+   "x1": -4.55,
+   "z1": -3,
+   "x2": -0.75,
+   "z2": -3,
    "height": 2.7,
    "thickness": 0.16,
    "roomIds": [
     "main"
    ],
    "exterior": true,
+   "sideAEnclosed": false,
+   "sideBEnclosed": true,
    "openings": [
     {
-     "id": "win8",
+     "id": "win7",
      "type": "window",
-     "offset": 0.504,
-     "width": 1.792,
-     "height": 1,
-     "sill": 1.2,
-     "connects": [
-      "main"
-     ]
-    },
-    {
-     "id": "win9",
-     "type": "window",
-     "offset": 3.304,
-     "width": 1.792,
+     "offset": 1.292,
+     "width": 1.216,
      "height": 1,
      "sill": 1.2,
      "connects": [
@@ -392,44 +396,54 @@
    ]
   },
   {
-   "id": "w10",
-   "x1": 0.95,
-   "z1": -4.1,
-   "x2": 4.45,
-   "z2": -4.1,
+   "id": "w12",
+   "x1": -0.75,
+   "z1": -3,
+   "x2": 1.05,
+   "z2": -3,
    "height": 2.7,
    "thickness": 0.16,
    "roomIds": [
-    "bedroom-1"
-   ],
-   "exterior": true,
-   "openings": [
-    {
-     "id": "win10",
-     "type": "window",
-     "offset": 1.19,
-     "width": 1.12,
-     "height": 1.25,
-     "sill": 0.85,
-     "connects": [
-      "bedroom-1"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "w11",
-   "x1": 0.95,
-   "z1": -0.9,
-   "x2": 3.45,
-   "z2": -0.9,
-   "height": 2.7,
-   "thickness": 0.16,
-   "roomIds": [
-    "bedroom-1",
-    "bathroom-1"
+    "utility-1",
+    "main"
    ],
    "exterior": false,
+   "sideAEnclosed": true,
+   "sideBEnclosed": true,
+   "openings": [
+    {
+     "id": "d3",
+     "type": "door",
+     "offset": 0.375,
+     "width": 1.05,
+     "height": 2.05,
+     "sill": 0,
+     "leaf": true,
+     "hinge": "start",
+     "swing": -1,
+     "openAngle": 100,
+     "connects": [
+      "main",
+      "utility-1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w13",
+   "x1": 1.05,
+   "z1": -3,
+   "x2": 3.55,
+   "z2": -3,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bathroom-1",
+    "bedroom-1"
+   ],
+   "exterior": false,
+   "sideAEnclosed": true,
+   "sideBEnclosed": true,
    "openings": [
     {
      "id": "d2",
@@ -450,40 +464,55 @@
    ]
   },
   {
-   "id": "w12",
-   "x1": 3.45,
-   "z1": -0.9,
-   "x2": 4.45,
-   "z2": -0.9,
+   "id": "w14",
+   "x1": 3.55,
+   "z1": -3,
+   "x2": 4.55,
+   "z2": -3,
    "height": 2.7,
    "thickness": 0.16,
    "roomIds": [
-    "bedroom-1",
-    "utility-1"
-   ],
-   "exterior": false,
-   "openings": []
-  },
-  {
-   "id": "w13",
-   "x1": 4.45,
-   "z1": -0.9,
-   "x2": 5.25,
-   "z2": -0.9,
-   "height": 2.7,
-   "thickness": 0.16,
-   "roomIds": [
-    "utility-1"
+    "bedroom-1"
    ],
    "exterior": true,
+   "sideAEnclosed": false,
+   "sideBEnclosed": true,
    "openings": []
   },
   {
-   "id": "w14",
-   "x1": -4.65,
-   "z1": 0.5,
-   "x2": 0.95,
-   "z2": 0.5,
+   "id": "w15",
+   "x1": 1.05,
+   "z1": 0.2,
+   "x2": 4.55,
+   "z2": 0.2,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bedroom-1"
+   ],
+   "exterior": true,
+   "sideAEnclosed": true,
+   "sideBEnclosed": false,
+   "openings": [
+    {
+     "id": "win8",
+     "type": "window",
+     "offset": 1.19,
+     "width": 1.12,
+     "height": 1.25,
+     "sill": 0.85,
+     "connects": [
+      "bedroom-1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w16",
+   "x1": -4.55,
+   "z1": 1.6,
+   "x2": 1.05,
+   "z2": 1.6,
    "height": 2.7,
    "thickness": 0.16,
    "roomIds": [
@@ -491,6 +520,8 @@
     "outdoor-1"
    ],
    "exterior": true,
+   "sideAEnclosed": true,
+   "sideBEnclosed": false,
    "openings": [
     {
      "id": "g4",
@@ -505,58 +536,6 @@
      ]
     }
    ]
-  },
-  {
-   "id": "w15",
-   "x1": 3.45,
-   "z1": 0.8,
-   "x2": 5.25,
-   "z2": 0.8,
-   "height": 2.7,
-   "thickness": 0.16,
-   "roomIds": [
-    "utility-1"
-   ],
-   "exterior": true,
-   "openings": [
-    {
-     "id": "win11",
-     "type": "window",
-     "offset": 0.55,
-     "width": 0.7,
-     "height": 0.8,
-     "sill": 1.45,
-     "connects": [
-      "utility-1"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "w16",
-   "x1": 0.95,
-   "z1": 1.3,
-   "x2": 3.45,
-   "z2": 1.3,
-   "height": 2.7,
-   "thickness": 0.16,
-   "roomIds": [
-    "bathroom-1"
-   ],
-   "exterior": true,
-   "openings": [
-    {
-     "id": "win12",
-     "type": "window",
-     "offset": 0.9,
-     "width": 0.7,
-     "height": 0.8,
-     "sill": 1.45,
-     "connects": [
-      "bathroom-1"
-     ]
-    }
-   ]
   }
  ],
  "props": [
@@ -564,8 +543,8 @@
    "id": "p1-kitchenRun",
    "kind": "kitchenRun",
    "roomId": "main",
-   "x": -3.224,
-   "z": -3.76,
+   "x": -3.124,
+   "z": -2.66,
    "rot": 0,
    "w": 2.35
   },
@@ -573,16 +552,16 @@
    "id": "p2-fridge",
    "kind": "fridge",
    "roomId": "main",
-   "x": -1.628,
-   "z": -3.72,
+   "x": -1.528,
+   "z": -2.62,
    "rot": 0
   },
   {
    "id": "p3-coffeeMaker",
    "kind": "coffeeMaker",
    "roomId": "main",
-   "x": -3.189,
-   "z": -3.74,
+   "x": -3.089,
+   "z": -2.64,
    "y": 0.94,
    "rot": 0
   },
@@ -590,40 +569,40 @@
    "id": "p4-diningTable",
    "kind": "diningTable",
    "roomId": "main",
-   "x": -0.1,
-   "z": -2.6,
+   "x": 0,
+   "z": -1.5,
    "rot": 0
   },
   {
    "id": "p5-diningChair",
    "kind": "diningChair",
    "roomId": "main",
-   "x": -0.95,
-   "z": -2.6,
+   "x": -0.85,
+   "z": -1.5,
    "rot": 1.5707963267948966
   },
   {
    "id": "p6-diningChair",
    "kind": "diningChair",
    "roomId": "main",
-   "x": -0.1,
-   "z": -1.75,
+   "x": 0,
+   "z": -0.65,
    "rot": 3.141592653589793
   },
   {
    "id": "p7-sofa",
    "kind": "sofa",
    "roomId": "main",
-   "x": -2.522,
-   "z": 0,
+   "x": -2.422,
+   "z": 1.1,
    "rot": 3.141592653589793
   },
   {
    "id": "p8-rug",
    "kind": "rug",
    "roomId": "main",
-   "x": -2.522,
-   "z": -1,
+   "x": -2.422,
+   "z": 0.1,
    "w": 2.5,
    "d": 1.95
   },
@@ -631,24 +610,24 @@
    "id": "p9-coffeeTable",
    "kind": "coffeeTable",
    "roomId": "main",
-   "x": -2.522,
-   "z": -1.08,
+   "x": -2.422,
+   "z": 0.02,
    "rot": 0
   },
   {
    "id": "p10-armchair",
    "kind": "armchair",
    "roomId": "main",
-   "x": -0.73,
-   "z": -0.78,
+   "x": -0.63,
+   "z": 0.32,
    "rot": -1.5707963267948966
   },
   {
    "id": "p11-desk",
    "kind": "desk",
    "roomId": "main",
-   "x": -4.19,
-   "z": -2.95,
+   "x": -4.09,
+   "z": -1.85,
    "rot": 1.5707963267948966,
    "w": 1.1
   },
@@ -656,16 +635,16 @@
    "id": "p12-deskChair",
    "kind": "deskChair",
    "roomId": "main",
-   "x": -3.61,
-   "z": -2.95,
+   "x": -3.51,
+   "z": -1.85,
    "rot": -1.5707963267948966
   },
   {
    "id": "p13-laptop",
    "kind": "laptop",
    "roomId": "main",
-   "x": -4.15,
-   "z": -2.95,
+   "x": -4.05,
+   "z": -1.85,
    "y": 0.76,
    "rot": 1.5707963267948966
   },
@@ -673,16 +652,16 @@
    "id": "p14-floorLamp",
    "kind": "floorLamp",
    "roomId": "main",
-   "x": -1.202,
-   "z": 0.2,
+   "x": -1.152,
+   "z": 1.3,
    "rot": 0
   },
   {
    "id": "p15-plant",
    "kind": "plant",
    "roomId": "main",
-   "x": 0.61,
-   "z": 0.18,
+   "x": 0.71,
+   "z": 1.28,
    "rot": 0,
    "seed": 3
   },
@@ -690,8 +669,8 @@
    "id": "p16-bookshelf",
    "kind": "bookshelf",
    "roomId": "main",
-   "x": 0.73,
-   "z": -0.696,
+   "x": 0.83,
+   "z": 0.404,
    "rot": -1.5707963267948966,
    "w": 1
   },
@@ -699,50 +678,51 @@
    "id": "p17-bed",
    "kind": "bed",
    "roomId": "bedroom-1",
-   "x": 2.7,
-   "z": -2.735,
-   "rot": 0
+   "x": 2.8,
+   "z": -1.655,
+   "rot": 0,
+   "variant": "queen"
   },
   {
-   "id": "p18-nightstand",
-   "kind": "nightstand",
+   "id": "p18-rug",
+   "kind": "rug",
    "roomId": "bedroom-1",
-   "x": 1.575,
-   "z": -3.6,
-   "rot": 0
+   "x": 2.8,
+   "z": -0.76,
+   "w": 2.2,
+   "d": 1.6
   },
   {
    "id": "p19-nightstand",
    "kind": "nightstand",
    "roomId": "bedroom-1",
-   "x": 3.825,
-   "z": -3.6,
+   "x": 1.745,
+   "z": -2.5,
    "rot": 0
   },
   {
-   "id": "p20-tableLamp",
+   "id": "p20-nightstand",
+   "kind": "nightstand",
+   "roomId": "bedroom-1",
+   "x": 3.855,
+   "z": -2.5,
+   "rot": 0
+  },
+  {
+   "id": "p21-tableLamp",
    "kind": "tableLamp",
    "roomId": "bedroom-1",
-   "x": 3.825,
-   "z": -3.6,
+   "x": 3.855,
+   "z": -2.5,
    "y": 0.52,
    "rot": 0
-  },
-  {
-   "id": "p21-rug",
-   "kind": "rug",
-   "roomId": "bedroom-1",
-   "x": 2.7,
-   "z": -1.86,
-   "w": 2.2,
-   "d": 1.6
   },
   {
    "id": "p22-wardrobe",
    "kind": "wardrobe",
    "roomId": "bedroom-1",
-   "x": 4.12,
-   "z": -1.72,
+   "x": 4.22,
+   "z": -0.62,
    "rot": -1.5707963267948966,
    "w": 1.2
   },
@@ -750,8 +730,8 @@
    "id": "p23-plant",
    "kind": "plant",
    "roomId": "bedroom-1",
-   "x": 1.27,
-   "z": -1.22,
+   "x": 1.35,
+   "z": -0.1,
    "rot": 0,
    "seed": 7
   },
@@ -759,48 +739,48 @@
    "id": "p24-vanity",
    "kind": "vanity",
    "roomId": "bathroom-1",
-   "x": 1.3,
-   "z": -0.43,
-   "rot": 1.5707963267948966
+   "x": 1.52,
+   "z": -4.85,
+   "rot": 0
   },
   {
    "id": "p25-shower",
    "kind": "shower",
    "roomId": "bathroom-1",
-   "x": 1.45,
-   "z": 0.8,
-   "rot": 2.246
+   "x": 3.05,
+   "z": -4.7,
+   "rot": -0.896
   },
   {
    "id": "p26-toilet",
    "kind": "toilet",
    "roomId": "bathroom-1",
-   "x": 2.931,
-   "z": 0.88,
-   "rot": 3.141592653589793
+   "x": 3.13,
+   "z": -3.927,
+   "rot": -1.5707963267948966
   },
   {
    "id": "p27-washer",
    "kind": "washer",
    "roomId": "utility-1",
-   "x": 4.01,
-   "z": -0.52,
+   "x": -0.19,
+   "z": -4.32,
    "rot": 0
   },
   {
    "id": "p28-dryer",
    "kind": "dryer",
    "roomId": "utility-1",
-   "x": 4.69,
-   "z": -0.52,
+   "x": 0.49,
+   "z": -4.32,
    "rot": 0
   },
   {
    "id": "p29-shelf",
    "kind": "shelf",
    "roomId": "utility-1",
-   "x": 4.35,
-   "z": -0.52,
+   "x": 0.15,
+   "z": -4.32,
    "y": 1.62,
    "rot": 0,
    "w": 1.45
@@ -809,40 +789,40 @@
    "id": "p30-firePit",
    "kind": "firePit",
    "roomId": "outdoor-1",
-   "x": -3.85,
-   "z": 2.66,
+   "x": -0.024,
+   "z": 3.904,
    "rot": 0
   },
   {
    "id": "p31-outdoorChair",
    "kind": "outdoorChair",
    "roomId": "outdoor-1",
-   "x": -4.8,
-   "z": 2.66,
+   "x": -0.974,
+   "z": 3.904,
    "rot": 1.5707963267948966
   },
   {
    "id": "p32-outdoorChair",
    "kind": "outdoorChair",
    "roomId": "outdoor-1",
-   "x": -2.9,
-   "z": 2.66,
+   "x": 0.926,
+   "z": 3.904,
    "rot": -1.5707963267948966
   },
   {
    "id": "p33-outdoorChair",
    "kind": "outdoorChair",
    "roomId": "outdoor-1",
-   "x": -3.85,
-   "z": 3.61,
-   "rot": 3.141592653589793
+   "x": -0.024,
+   "z": 2.954,
+   "rot": 0
   },
   {
    "id": "p34-acUnit",
    "kind": "acUnit",
    "roomId": "main",
-   "x": -4.54,
-   "z": -3.2,
+   "x": -4.44,
+   "z": -2.1,
    "y": 2.38,
    "rot": 1.5707963267948966
   },
@@ -850,8 +830,8 @@
    "id": "p35-car",
    "kind": "car",
    "roomId": "outdoor-1",
-   "x": 6.85,
-   "z": 4.7,
+   "x": 6.15,
+   "z": 5.8,
    "rot": -0.35,
    "variant": "car"
   },
@@ -859,8 +839,8 @@
    "id": "p36-tree",
    "kind": "tree",
    "roomId": "outdoor-1",
-   "x": -6.716,
-   "z": 5.625,
+   "x": -5.741,
+   "z": 4.423,
    "variant": "leafy",
    "seed": 24
   },
@@ -868,7 +848,7 @@
    "id": "p37-tree",
    "kind": "tree",
    "roomId": "outdoor-1",
-   "x": -8.46,
+   "x": -8.388,
    "z": -0.006,
    "variant": "pine",
    "seed": 31
@@ -877,8 +857,8 @@
    "id": "p38-tree",
    "kind": "tree",
    "roomId": "outdoor-1",
-   "x": -7.165,
-   "z": -5.541,
+   "x": -7.109,
+   "z": -5.499,
    "variant": "leafy",
    "seed": 38
   },
@@ -886,8 +866,8 @@
    "id": "p39-tree",
    "kind": "tree",
    "roomId": "outdoor-1",
-   "x": -1.306,
-   "z": -6.106,
+   "x": -1.293,
+   "z": -6.048,
    "variant": "pine",
    "seed": 45
   },
@@ -895,8 +875,8 @@
    "id": "p40-tree",
    "kind": "tree",
    "roomId": "outdoor-1",
-   "x": 4.237,
-   "z": -6.737,
+   "x": 4.201,
+   "z": -6.679,
    "variant": "leafy",
    "seed": 52
   },
@@ -904,8 +884,8 @@
    "id": "p41-tree",
    "kind": "tree",
    "roomId": "outdoor-1",
-   "x": 8.799,
-   "z": -2.618,
+   "x": 8.731,
+   "z": -2.598,
    "variant": "pine",
    "seed": 59
   },
@@ -913,53 +893,53 @@
    "id": "p42-tree",
    "kind": "tree",
    "roomId": "outdoor-1",
-   "x": -10.45,
-   "z": -8.6,
+   "x": -9.75,
+   "z": -9.7,
    "variant": "pine",
-   "seed": -196
+   "seed": -195
   },
   {
    "id": "p43-tree",
    "kind": "tree",
    "roomId": "outdoor-1",
-   "x": 10.45,
-   "z": -9.1,
+   "x": 9.75,
+   "z": -10.2,
    "variant": "leafy",
-   "seed": 72
+   "seed": 55
   },
   {
    "id": "p44-tree",
    "kind": "tree",
    "roomId": "outdoor-1",
-   "x": -7.35,
-   "z": -10.6,
+   "x": -7.28,
+   "z": -11.7,
    "variant": "pine",
-   "seed": -170
+   "seed": -177
   },
   {
    "id": "p45-tree",
    "kind": "tree",
    "roomId": "outdoor-1",
-   "x": 2.625,
-   "z": -11.6,
+   "x": 2.6,
+   "z": -12.7,
    "variant": "leafy",
-   "seed": -47
+   "seed": -55
   },
   {
    "id": "p46-tree",
    "kind": "tree",
    "roomId": "outdoor-1",
-   "x": -12.25,
+   "x": -11.55,
    "z": 1,
    "variant": "pine",
-   "seed": -152
+   "seed": -143
   },
   {
    "id": "p47-stone",
    "kind": "stone",
    "roomId": "outdoor-1",
-   "x": -5.5,
-   "z": -1.8,
+   "x": -5.4,
+   "z": -0.7,
    "rot": -1.7207963267948965,
    "seed": 0
   },
@@ -967,8 +947,8 @@
    "id": "p48-stone",
    "kind": "stone",
    "roomId": "outdoor-1",
-   "x": -6.22,
-   "z": -1.8,
+   "x": -6.12,
+   "z": -0.7,
    "rot": -1.3707963267948966,
    "seed": 1
   },
@@ -976,8 +956,8 @@
    "id": "p49-stone",
    "kind": "stone",
    "roomId": "outdoor-1",
-   "x": -6.94,
-   "z": -1.8,
+   "x": -6.84,
+   "z": -0.7,
    "rot": -1.7207963267948965,
    "seed": 2
   },
@@ -985,8 +965,8 @@
    "id": "p50-stone",
    "kind": "stone",
    "roomId": "outdoor-1",
-   "x": -7.66,
-   "z": -1.8,
+   "x": -7.56,
+   "z": -0.7,
    "rot": -1.3707963267948966,
    "seed": 3
   },
@@ -994,8 +974,8 @@
    "id": "p51-photoFrame",
    "kind": "photoFrame",
    "roomId": "main",
-   "x": -4.54,
-   "z": -0.4,
+   "x": -4.44,
+   "z": 0.7,
    "y": 1.58,
    "rot": 1.5707963267948966,
    "w": 0.92,
@@ -1006,8 +986,8 @@
    "id": "p52-keypad",
    "kind": "keypad",
    "roomId": "main",
-   "x": -4.37,
-   "z": -1.16,
+   "x": -4.27,
+   "z": -0.06,
    "y": 1.35,
    "rot": 1.5707963267948966
   }
@@ -1020,30 +1000,30 @@
    "category": "Cooking",
    "roomId": "main",
    "position": [
-    -3.224,
+    -3.124,
     1.34,
-    -3.76
+    -2.66
    ],
    "description": "There is a main space with a seating area, a sleeping nook with a queen-sized bed, and a kitchen. Kitchen, Refrigerator, Cooking basics, Dishes and silverware, Stove, Coffee maker. Coffee maker on hand for slow mornings.",
    "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-01.jpg",
    "effect": {
     "type": "steam",
     "position": [
-     -3.189,
+     -3.089,
      0.94,
-     -3.74
+     -2.64
     ]
    },
    "camera": {
     "position": [
-     0.53,
+     0.63,
      1.55,
-     0.08
+     1.18
     ],
     "target": [
-     -3.224,
+     -3.124,
      1.34,
-     -3.76
+     -2.66
     ]
    },
    "featured": true
@@ -1055,30 +1035,30 @@
    "category": "Sleeping",
    "roomId": "bedroom-1",
    "position": [
-    2.7,
+    2.8,
     1.25,
-    -2.735
+    -1.655
    ],
    "description": "Sleeping arrangement — Bedroom: 1 queen bed. Essentials, Hangers.",
    "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-02.jpg",
    "effect": {
     "type": "glow",
     "position": [
-     3.825,
+     3.855,
      0.92,
-     -3.6
+     -2.5
     ]
    },
    "camera": {
     "position": [
-     3.33,
+     3.43,
      4.4,
-     0.09
+     1.19
     ],
     "target": [
-     2.7,
+     2.8,
      1.25,
-     -2.735
+     -1.655
     ]
    },
    "featured": true
@@ -1090,30 +1070,30 @@
    "category": "Bathroom",
    "roomId": "bathroom-1",
    "position": [
-    1.45,
+    3.05,
     1.55,
-    0.8
+    -4.7
    ],
    "description": "The bathroom has a custom-made bench and a shower. Shampoo, Body soap, Hot water.",
    "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-03.jpg",
    "effect": {
     "type": "water",
     "position": [
-     1.45,
+     3.05,
      1.98,
-     0.8
+     -4.7
     ]
    },
    "camera": {
     "position": [
-     2.75,
+     1.75,
      5.298,
-     2.45
+     -1.85
     ],
     "target": [
-     1.45,
+     3.05,
      1.3,
-     0.8
+     -4.7
     ]
    },
    "featured": true
@@ -1125,29 +1105,29 @@
    "category": "Laundry",
    "roomId": "utility-1",
    "position": [
-    4.01,
+    -0.19,
     1.12,
-    -0.52
+    -4.32
    ],
    "description": "A small utility room has a washer/dryer. Washer, Dryer, Hangers.",
    "effect": {
     "type": "spin",
     "position": [
-     4.01,
+     -0.19,
      0.5,
-     -0.52
+     -4.32
     ]
    },
    "camera": {
     "position": [
-     4.844,
+     0.644,
      5.989,
-     1.962
+     -1.838
     ],
     "target": [
-     4.01,
+     -0.19,
      1.12,
-     -0.52
+     -4.32
     ]
    }
   },
@@ -1158,30 +1138,30 @@
    "category": "Internet",
    "roomId": "main",
    "position": [
-    -4.15,
+    -4.05,
     1.04,
-    -2.95
+    -1.85
    ],
    "description": "There is high-speed Wi-Fi.",
    "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-06.jpg",
    "effect": {
     "type": "rings",
     "position": [
-     -4.15,
+     -4.05,
      1.04,
-     -2.95
+     -1.85
     ]
    },
    "camera": {
     "position": [
-     0.53,
+     0.63,
      1.55,
-     0.08
+     1.18
     ],
     "target": [
-     -4.15,
+     -4.05,
      1.04,
-     -2.95
+     -1.85
     ]
    }
   },
@@ -1192,29 +1172,29 @@
    "category": "Comfort",
    "roomId": "main",
    "position": [
-    -4.34,
+    -4.24,
     2.38,
-    -3.2
+    -2.1
    ],
    "description": "Split-type ductless heating and cooling keep the space comfortable in every season. Heating - split type ductless system.",
    "effect": {
     "type": "air",
     "position": [
-     -4.34,
+     -4.24,
      2.38,
-     -3.2
+     -2.1
     ]
    },
    "camera": {
     "position": [
-     0.53,
+     0.63,
      1.55,
-     0.08
+     1.18
     ],
     "target": [
-     -4.34,
+     -4.24,
      1.62,
-     -3.2
+     -2.1
     ]
    }
   },
@@ -1225,30 +1205,30 @@
    "category": "Entry",
    "roomId": "main",
    "position": [
-    -4.31,
+    -4.21,
     1.38,
-    -1.8
+    -0.7
    ],
    "description": "Guests check themselves in with a digital keypad lock on the front door. Private entrance, Self check-in, Smart lock.",
    "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-07.jpg",
    "effect": {
     "type": "door",
     "position": [
-     -4.65,
+     -4.55,
      1.2,
-     -1.8
+     -0.7
     ]
    },
    "camera": {
     "position": [
-     0.53,
+     0.63,
      1.55,
-     0.08
+     -2.58
     ],
     "target": [
-     -4.31,
+     -4.21,
      1.38,
-     -1.8
+     -0.7
     ]
    }
   },
@@ -1259,30 +1239,30 @@
    "category": "Signature detail",
    "roomId": "main",
    "position": [
-    -3.85,
+    -3.75,
     1.72,
-    0.09
+    1.19
    ],
    "description": "A sculptural mini-house. Sculptural white walls and custom built-ins give this 570-square-foot mini-house its distinctive shape. Owl Hill House is an organically shaped structure built by a group of sculptors in the early 1980's and recently renovated by one of its original creators.",
    "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-08.jpg",
    "effect": {
     "type": "shimmer",
     "position": [
-     -3.85,
+     -3.75,
      1.72,
-     0.09
+     1.19
     ]
    },
    "camera": {
     "position": [
-     0.53,
+     0.63,
      1.55,
-     -3.68
+     -2.58
     ],
     "target": [
-     -3.85,
+     -3.75,
      1.62,
-     0.09
+     1.19
     ]
    },
    "featured": true
@@ -1294,30 +1274,30 @@
    "category": "Outdoor",
    "roomId": "outdoor-1",
    "position": [
-    -3.85,
+    -0.024,
     0.82,
-    2.66
+    3.904
    ],
    "description": "Gather around the fire pit under the trees.",
    "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-05.jpg",
    "effect": {
     "type": "fire",
     "position": [
-     -3.85,
+     -0.024,
      0.2,
-     2.66
+     3.904
     ]
    },
    "camera": {
     "position": [
-     1.2,
+     1.9,
      3.5,
-     6.7
+     7.8
     ],
     "target": [
-     -3.85,
+     -0.024,
      0.8,
-     2.66
+     3.904
     ]
    },
    "featured": true
@@ -1329,30 +1309,30 @@
    "category": "Outdoor",
    "roomId": "outdoor-1",
    "position": [
-    0.35,
+    1.05,
     1.45,
-    1.2
+    2.3
    ],
    "description": "It is set in a tranquil clearing surrounded by beautiful trees on a private Vermont dirt road, and is the perfect base for exploring northern Berkshire County's cultural gems and southern Vermont's picturesque towns and natural beauty, or to just relax and leave the rectilinear world behind. Backyard.",
    "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-09.jpg",
    "effect": {
     "type": "leaves",
     "position": [
-     -0.15,
+     0.55,
      1.9,
-     1.4
+     2.5
     ]
    },
    "camera": {
     "position": [
-     1.2,
+     1.9,
      3.5,
-     6.7
+     7.8
     ],
     "target": [
-     0.35,
+     1.05,
      1.25,
-     1.2
+     2.3
     ]
    }
   },
@@ -1363,62 +1343,62 @@
    "category": "Parking",
    "roomId": "outdoor-1",
    "position": [
-    6.85,
+    6.15,
     1,
-    4.7
+    5.8
    ],
    "description": "It is set in a tranquil clearing surrounded by beautiful trees on a private Vermont dirt road, and is the perfect base for exploring northern Berkshire County's cultural gems and southern Vermont's picturesque towns and natural beauty, or to just relax and leave the rectilinear world behind. Free parking on premises.",
    "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-10.jpg",
    "effect": {
     "type": "ping",
     "position": [
-     6.85,
+     6.15,
      0.08,
-     4.7
+     5.8
     ]
    },
    "camera": {
     "position": [
-     1.2,
+     1.9,
      3.5,
-     6.7
+     7.8
     ],
     "target": [
-     6.85,
+     6.15,
      0.8,
-     4.7
+     5.8
     ]
    }
   }
  ],
  "doorways": [
   {
-   "x": -4.65,
-   "z": -1.8,
+   "x": -4.55,
+   "z": -0.7,
    "w": 0.66,
    "d": 1.05
   },
   {
-   "x": 0.95,
-   "z": -2.5,
+   "x": 1.05,
+   "z": -1.4,
    "w": 0.66,
    "d": 1.1
   },
   {
-   "x": 3.45,
-   "z": -0.05,
-   "w": 0.66,
-   "d": 1.1
-  },
-  {
-   "x": 2.2,
-   "z": -0.9,
+   "x": 0.15,
+   "z": -3,
    "w": 1.1,
    "d": 0.66
   },
   {
-   "x": -1.85,
-   "z": 0.5,
+   "x": 2.3,
+   "z": -3,
+   "w": 1.1,
+   "d": 0.66
+  },
+  {
+   "x": -1.75,
+   "z": 1.6,
    "w": 2.45,
    "d": 0.66
   }
@@ -1426,9 +1406,9 @@
  "cameras": {
   "overview": {
    "position": [
-    3.57,
-    11.375,
-    13.16
+    3.536,
+    11.32,
+    13.832
    ],
    "target": [
     0,
@@ -1438,9 +1418,9 @@
   },
   "intro": {
    "position": [
-    8.925,
-    21.45,
-    21.245
+    8.84,
+    21.36,
+    21.84
    ],
    "target": [
     0,
@@ -1451,105 +1431,105 @@
   "rooms": {
    "main": {
     "position": [
-     -1.57,
+     -1.47,
      4.1,
-     0.768
+     1.868
     ],
     "target": [
-     -1.85,
+     -1.75,
      0.85,
-     -1.8
+     -0.7
     ]
    },
    "bedroom-1": {
     "position": [
-     2.875,
+     2.975,
      4.1,
-     -0.52
+     0.58
     ],
     "target": [
-     2.7,
+     2.8,
      0.85,
-     -2.5
+     -1.4
     ]
    },
    "bathroom-1": {
     "position": [
-     2.325,
+     2.425,
      4.2,
-     1.9
+     -2.4
     ],
     "target": [
-     2.2,
+     2.3,
      0.85,
-     0.2
+     -4.1
     ]
    },
    "utility-1": {
     "position": [
-     4.44,
+     0.24,
      4.693,
-     1.454
+     -2.346
     ],
     "target": [
-     4.35,
+     0.15,
      0.85,
-     -0.05
+     -3.85
     ]
    },
    "outdoor-1": {
     "position": [
-     -1.84,
+     -1.14,
      4.144,
-     5.036
+     6.136
     ],
     "target": [
-     -2.15,
+     -1.45,
      0.85,
-     2.3
+     3.4
     ]
    }
   },
   "walkSpawns": {
    "main": {
     "position": [
-     -3.75,
+     -3.65,
      1.55,
-     -1.8
+     -0.7
     ],
     "yaw": -1.571
    },
    "bedroom-1": {
     "position": [
-     1.65,
+     1.75,
      1.55,
-     -2.5
+     -1.4
     ],
     "yaw": -1.571
    },
    "bathroom-1": {
     "position": [
-     2.95,
+     2.3,
      1.55,
-     0.05
+     -3.44
     ],
-    "yaw": 1.768
+    "yaw": 0
    },
    "utility-1": {
     "position": [
-     3.85,
+     0.15,
      1.55,
-     -0.05
+     -3.4
     ],
-    "yaw": -1.571
+    "yaw": 0
    },
    "outdoor-1": {
     "position": [
-     -2.039,
+     -1.561,
      1.55,
-     1.634
+     2.734
     ],
-    "yaw": 2.086
+    "yaw": -2.221
    }
   }
  },
@@ -1557,9 +1537,9 @@
   {
    "pose": {
     "position": [
-     3.57,
-     11.375,
-     13.16
+     3.536,
+     11.32,
+     13.832
     ],
     "target": [
      0,
@@ -1574,14 +1554,14 @@
    "roomId": "main",
    "pose": {
     "position": [
-     -1.57,
+     -1.47,
      4.1,
-     0.768
+     1.868
     ],
     "target": [
-     -1.85,
+     -1.75,
      0.85,
-     -1.8
+     -0.7
     ]
    },
    "caption": "There is a main space with a seating area, a sleeping nook with a queen-sized bed, and a kitchen.",
@@ -1591,14 +1571,14 @@
    "roomId": "bedroom-1",
    "pose": {
     "position": [
-     2.875,
+     2.975,
      4.1,
-     -0.52
+     0.58
     ],
     "target": [
-     2.7,
+     2.8,
      0.85,
-     -2.5
+     -1.4
     ]
    },
    "caption": "Queen bed (1 queen bed).",
@@ -1608,14 +1588,14 @@
    "roomId": "bathroom-1",
    "pose": {
     "position": [
-     2.325,
+     2.425,
      4.2,
-     1.9
+     -2.4
     ],
     "target": [
-     2.2,
+     2.3,
      0.85,
-     0.2
+     -4.1
     ]
    },
    "caption": "The bathroom has a custom-made bench and a shower.",
@@ -1625,14 +1605,14 @@
    "roomId": "utility-1",
    "pose": {
     "position": [
-     4.44,
+     0.24,
      4.693,
-     1.454
+     -2.346
     ],
     "target": [
-     4.35,
+     0.15,
      0.85,
-     -0.05
+     -3.85
     ]
    },
    "caption": "A small utility room has a washer/dryer.",
@@ -1642,14 +1622,14 @@
    "roomId": "outdoor-1",
    "pose": {
     "position": [
-     -1.84,
+     -1.14,
      4.144,
-     5.036
+     6.136
     ],
     "target": [
-     -2.15,
+     -1.45,
      0.85,
-     2.3
+     3.4
     ]
    },
    "caption": "It is set in a tranquil clearing surrounded by beautiful trees on a private Vermont dirt road, and is the perfect base for exploring northern Berkshire County's…",
@@ -1659,14 +1639,14 @@
    "hotspotId": "kitchen",
    "pose": {
     "position": [
-     0.53,
+     0.63,
      1.55,
-     0.08
+     1.18
     ],
     "target": [
-     -3.224,
+     -3.124,
      1.34,
-     -3.76
+     -2.66
     ]
    },
    "caption": "There is a main space with a seating area, a sleeping nook with a queen-sized bed, and a kitchen. Kitchen, Refrigerator, Cooking basics, Dishes and silverware, Stove,…",
@@ -1676,14 +1656,14 @@
    "hotspotId": "sleeping",
    "pose": {
     "position": [
-     3.33,
+     3.43,
      4.4,
-     0.09
+     1.19
     ],
     "target": [
-     2.7,
+     2.8,
      1.25,
-     -2.735
+     -1.655
     ]
    },
    "caption": "Sleeping arrangement — Bedroom: 1 queen bed. Essentials, Hangers.",
@@ -1693,14 +1673,14 @@
    "hotspotId": "bathroom",
    "pose": {
     "position": [
-     2.75,
+     1.75,
      5.298,
-     2.45
+     -1.85
     ],
     "target": [
-     1.45,
+     3.05,
      1.3,
-     0.8
+     -4.7
     ]
    },
    "caption": "The bathroom has a custom-made bench and a shower. Shampoo, Body soap, Hot water.",
@@ -1710,14 +1690,14 @@
    "hotspotId": "sculptural",
    "pose": {
     "position": [
-     0.53,
+     0.63,
      1.55,
-     -3.68
+     -2.58
     ],
     "target": [
-     -3.85,
+     -3.75,
      1.62,
-     0.09
+     1.19
     ]
    },
    "caption": "A sculptural mini-house. Sculptural white walls and custom built-ins give this 570-square-foot mini-house its distinctive shape. Owl Hill House is an organically shaped…",
@@ -1727,14 +1707,14 @@
    "hotspotId": "fire-pit",
    "pose": {
     "position": [
-     1.2,
+     1.9,
      3.5,
-     6.7
+     7.8
     ],
     "target": [
-     -3.85,
+     -0.024,
      0.8,
-     2.66
+     3.904
     ]
    },
    "caption": "Gather around the fire pit under the trees.",
@@ -1742,10 +1722,10 @@
   }
  ],
  "bounds": {
-  "minX": -5.25,
-  "maxX": 5.25,
-  "minZ": -4.1,
-  "maxZ": 4.1
+  "minX": -4.55,
+  "maxX": 4.55,
+  "minZ": -5.2,
+  "maxZ": 5.2
  },
  "photos": [
   {

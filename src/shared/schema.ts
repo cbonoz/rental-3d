@@ -83,6 +83,9 @@ export const RoomTypeSchema = z.enum([
 ]);
 export type RoomType = z.infer<typeof RoomTypeSchema>;
 
+/** Overall visual style inferred from the listing's text, tags and photos. */
+export type HomeStyle = "cabin" | "plaster" | "coastal" | "desert" | "loft";
+
 export const RoomSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -128,6 +131,9 @@ export const WallSchema = z.object({
   thickness: z.number(),
   roomIds: z.array(z.string()),
   exterior: z.boolean(),
+  /** Which faces of the wall bound an enclosed room (for interior/exterior materials). */
+  sideAEnclosed: z.boolean().optional(),
+  sideBEnclosed: z.boolean().optional(),
   openings: z.array(OpeningSchema),
 });
 export type Wall = z.infer<typeof WallSchema>;
@@ -162,6 +168,7 @@ export const EffectTypeSchema = z.enum([
   "shimmer",
   "leaves",
   "ping",
+  "screen",
   "none",
 ]);
 export type EffectType = z.infer<typeof EffectTypeSchema>;
@@ -217,6 +224,11 @@ export const PaletteSchema = z.object({
   accentSoft: z.string(),
   ink: z.string(),
   muted: z.string(),
+  /** Optional exterior style fields (older stored specs may omit them). */
+  exteriorWall: z.string().optional(),
+  exteriorTrim: z.string().optional(),
+  interiorWall: z.string().optional(),
+  wallStyle: z.enum(["plaster", "wood", "brick"]).optional(),
 });
 export type Palette = z.infer<typeof PaletteSchema>;
 

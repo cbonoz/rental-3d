@@ -1,4 +1,4 @@
-import type { Listing, SceneSpec } from "../shared/schema";
+import type { Listing, Palette, SceneSpec } from "../shared/schema";
 import { analyzeListing } from "../pipeline/analyze";
 import { buildSceneSpec } from "../pipeline/scene";
 import {
@@ -6,6 +6,11 @@ import {
   downloadPhotoBuffers,
   localizePhotos,
 } from "../pipeline/emit";
+import {
+  extractExteriorColors,
+  paletteOverrideFromImage,
+  pickExteriorPhotoUrl,
+} from "../pipeline/imagePalette";
 import type { StorageBackend } from "./storage";
 
 export interface GenerateOptions {
@@ -20,8 +25,47 @@ export interface GenerationSummary {
 }
 
 /**
+ * Lightweight image pass: download the exterior photo (if it isn't already in
+ * the downloaded set) and sample its dominant built colour. Returns palette
+ * overrides for cabin-style homes, or {} when there is nothing reliable.
+ */
+async function paletteFromPhotos(
+  listing: Listing,
+  style: ReturnType<typeof analyzeListing>["style"],
+  files: { file: string; buffer: Buffer }[],
+  byUrl: Map<string, string>,
+  log: (msg: string) => void
+): Promise<Partial<Palette>> {
+  if (style !== "cabin") return {};
+  try {
+    const url = pickExteriorPhotoUrl(listing);
+    if (!url) return {};
+    let buffer: Buffer | undefined;
+    const localFile = byUrl.get(url);
+    if (localFile) buffer = files.find((f) => f.file === localFile)?.buffer;
+    if (!buffer) {
+      const extra = await downloadPhotoBuffers([url], () => {});
+      buffer = extra.files[0]?.buffer;
+    }
+    if (!buffer) return {};
+    const info = extractExteriorColors(buffer);
+    if (!info) return {};
+    const override = paletteOverrideFromImage(style, info);
+    if (override.exteriorWall) {
+      log(
+        `  photo palette: exterior wall ${override.exteriorWall} (${(info.exteriorShare * 100).toFixed(1)}% of sampled pixels)`
+      );
+    }
+    return override;
+  } catch (err: any) {
+    log(`  ! image palette skipped (${err?.message ?? err})`);
+    return {};
+  }
+}
+
+/**
  * The whole generation pipeline for one listing:
- * analyze → floor plan/scene → download photos → localize URLs → persist.
+ * analyze → floor plan/scene → photos → image palette → localize URLs → persist.
  * Used by both the CLI and `POST /api/generate`.
  */
 export async function generateListing(
@@ -34,23 +78,35 @@ export async function generateListing(
   log(
     `  key features: ${analysis.features.map((f) => f.label).join(", ") || "(none detected)"}`
   );
+  log(
+    `  style: ${analysis.style}${analysis.dims ? ` · stated ${analysis.dims.w}×${analysis.dims.d} ft` : ""}${
+      analysis.sqft ? ` · ~${analysis.sqft} ft²` : ""
+    }`
+  );
 
   log("[3/4] Building 3D scene spec");
-  const rawSpec = buildSceneSpec(listing, analysis);
+  let spec = buildSceneSpec(listing, analysis);
   log(
-    `  ${rawSpec.rooms.length} rooms · ${rawSpec.walls.length} walls · ${rawSpec.props.length} props · ${rawSpec.hotspots.length} hotspots · ${rawSpec.tour.length} tour steps`
+    `  ${spec.rooms.length} rooms · ${spec.walls.length} walls · ${spec.props.length} props · ${spec.hotspots.length} hotspots · ${spec.tour.length} tour steps`
   );
 
   log("[4/4] Downloading photos & saving");
-  const urls = collectPhotoUrls(rawSpec);
+  const urls = collectPhotoUrls(spec);
   const { files, byUrl } = await downloadPhotoBuffers(urls, log);
-  const webByFile = await storage.savePhotos(rawSpec.slug, files);
+
+  // Sample the real exterior photo to colour the 3D exterior (cabin-style homes).
+  const override = await paletteFromPhotos(listing, analysis.style, files, byUrl, log);
+  if (Object.keys(override).length > 0) {
+    spec = buildSceneSpec(listing, analysis, { paletteOverride: override });
+  }
+
+  const webByFile = await storage.savePhotos(spec.slug, files);
   const mapping = new Map<string, string>();
   for (const [remote, file] of byUrl) {
     const web = webByFile.get(file);
     if (web) mapping.set(remote, web);
   }
-  const localized = localizePhotos(rawSpec, mapping);
+  const localized = localizePhotos(spec, mapping);
   await storage.saveListing(localized);
   log(`  ${mapping.size}/${urls.length} photos saved · listing stored via ${storage.kind}`);
 

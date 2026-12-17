@@ -134,6 +134,9 @@ export const useViewer = create<ViewerState>((set, get) => ({
       case "air":
         objects.ac = true;
         break;
+      case "screen":
+        objects.tv = true;
+        break;
       case "door": {
         const door = spec.walls.flatMap((w) => w.openings).find((o) => o.entrance);
         if (door) objects[`door:${door.id}`] = true;
@@ -155,6 +158,7 @@ export const useViewer = create<ViewerState>((set, get) => ({
       }
       case "fire":
         if (h.id === "fire-pit") objects.firepit = true;
+        else if (h.id === "fireplace") objects.fireplace = true;
         break;
     }
 
@@ -189,7 +193,9 @@ export const useViewer = create<ViewerState>((set, get) => ({
         (key === "shower" && t === "water") ||
         (key === "washer" && t === "spin") ||
         (key === "ac" && t === "air") ||
-        (key === "firepit" && t === "fire" && s.selectedHotspotId === "fire-pit");
+        (key === "tv" && t === "screen") ||
+        (key === "firepit" && t === "fire" && s.selectedHotspotId === "fire-pit") ||
+        (key === "fireplace" && t === "fire" && s.selectedHotspotId === "fireplace");
       if (relevant) {
         selectedHotspotId = null;
         activeEffect = null;

@@ -290,16 +290,58 @@ try {
   await page.keyboard.up("KeyW");
   const moved = await page.evaluate(() => window.__viewerDebug.walkPos.current.toArray());
   ok("walk mode moves the player with W", Math.hypot(moved[0] - spawn.p[0], moved[2] - spawn.p[2]) > 0.5, `${Math.hypot(moved[0] - spawn.p[0], moved[2] - spawn.p[2]).toFixed(2)} m`);
-  await page.evaluate(() => {
-    window.__viewerDebug.walkYaw.current = 0;
-  });
-  await page.keyboard.down("KeyW");
-  await page.waitForTimeout(2500);
-  await page.keyboard.up("KeyW");
-  const afterWall = await page.evaluate(() => window.__viewerDebug.walkPos.current.toArray());
+  // Wall collision: stand 1.2 m from a solid wall of the main room, face it and walk hard into it.
   const mainRoom = stored.rooms.find((r) => r.type === "main");
-  const stillInside = afterWall[0] > mainRoom.x - 0.05 && afterWall[0] < mainRoom.x + mainRoom.w + 0.05 && afterWall[2] > mainRoom.z - 0.05 && afterWall[2] < mainRoom.z + mainRoom.d + 0.05;
-  ok("walls block walking through them", stillInside, `pos=${afterWall.map((n) => n.toFixed(2)).join(",")}`);
+  const solidWall = stored.walls.find((w) => w.roomIds.includes("main") && w.openings.length === 0);
+  const mcx = mainRoom.x + mainRoom.w / 2;
+  const mcz = mainRoom.z + mainRoom.d / 2;
+  let wallTest = null;
+  if (solidWall) {
+    const vertical = Math.abs(solidWall.x2 - solidWall.x1) < 1e-6;
+    if (vertical) {
+      const inward = Math.sign(mcx - solidWall.x1) || 1;
+      const z = (solidWall.z1 + solidWall.z2) / 2;
+      wallTest = {
+        axis: "x",
+        line: solidWall.x1,
+        inward,
+        start: { x: solidWall.x1 + inward * 1.2, z },
+        yaw: inward > 0 ? Math.PI / 2 : -Math.PI / 2,
+      };
+    } else {
+      const inward = Math.sign(mcz - solidWall.z1) || 1;
+      const x = (solidWall.x1 + solidWall.x2) / 2;
+      wallTest = {
+        axis: "z",
+        line: solidWall.z1,
+        inward,
+        start: { x, z: solidWall.z1 + inward * 1.2 },
+        yaw: inward > 0 ? 0 : Math.PI,
+      };
+    }
+    await page.evaluate(
+      ([x, z, yaw]) => {
+        const d = window.__viewerDebug;
+        d.walkPos.current.set(x, 1.55, z);
+        d.walkYaw.current = yaw;
+      },
+      [wallTest.start.x, wallTest.start.z, wallTest.yaw]
+    );
+    await page.keyboard.down("KeyW");
+    await page.waitForTimeout(2500);
+    await page.keyboard.up("KeyW");
+  }
+  const afterWall = await page.evaluate(() => window.__viewerDebug.walkPos.current.toArray());
+  const blocked =
+    Boolean(wallTest) &&
+    (wallTest.axis === "x"
+      ? wallTest.inward * (afterWall[0] - wallTest.line) > 0.05
+      : wallTest.inward * (afterWall[2] - wallTest.line) > 0.05);
+  ok(
+    "solid walls block walking through them",
+    blocked,
+    wallTest ? `wall ${wallTest.axis}=${wallTest.line} inward=${wallTest.inward} pos=${afterWall[0].toFixed(2)},${afterWall[2].toFixed(2)}` : "no solid wall found"
+  );
   await page.locator(".room-btn", { hasText: "Backyard" }).first().click();
   await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(OUT, "walk-outdoor.png") });
