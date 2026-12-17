@@ -11,13 +11,13 @@ import {
   type TourStep,
   type Vec3,
   type Wall,
-} from "../shared/schema.ts";
-import { amenityTitles, sentencesOf, type Analysis, type Flags } from "./analyze.ts";
+} from "../shared/schema";
+import { amenityTitles, sentencesOf, type Analysis, type Flags } from "./analyze";
 import {
   solveFloorPlan,
   type FloorPlan,
   type PlacedRoom,
-} from "./layout.ts";
+} from "./layout";
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;

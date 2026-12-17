@@ -4,7 +4,7 @@ import type {
   EffectType,
   SceneSpec,
   Vec3,
-} from "../shared/schema.ts";
+} from "../shared/schema";
 
 export type ViewMode = "orbit" | "walk";
 
@@ -32,7 +32,8 @@ interface ViewerState {
   tourIndex: number;
   hintsOpen: boolean;
 
-  setSpec: (spec: SceneSpec) => void;
+  /** Load a listing's scene and reset the viewer to its landing state. */
+  loadSpec: (spec: SceneSpec) => void;
   startExploring: () => void;
   requestCamera: (pose: CameraPose, walk?: boolean) => void;
   selectHotspot: (id: string) => void;
@@ -74,7 +75,18 @@ export const useViewer = create<ViewerState>((set, get) => ({
   tourIndex: 0,
   hintsOpen: false,
 
-  setSpec: (spec) => set({ spec }),
+  loadSpec: (spec) =>
+    set({
+      spec,
+      phase: "landing",
+      viewMode: "orbit",
+      selectedHotspotId: null,
+      activeEffect: null,
+      tourActive: false,
+      tourIndex: 0,
+      hintsOpen: false,
+      cameraRequest: { seq: ++seq, pose: spec.cameras.overview, walk: false },
+    }),
 
   startExploring: () => {
     const spec = get().spec;

@@ -1,22 +1,10 @@
-import fs from "node:fs";
-import fsp from "node:fs/promises";
-import path from "node:path";
-import http from "node:http";
-import { fileURLToPath } from "node:url";
-import { build } from "vite";
-import react from "@vitejs/plugin-react";
-import {
-  SceneSpecSchema,
-  type SceneSpec,
-} from "../shared/schema.ts";
+import { SceneSpecSchema, type SceneSpec } from "../shared/schema";
 
-export const REPO_ROOT = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
-
-const UA =
+export const PHOTO_USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
 /* ------------------------------------------------------------------ */
-/* Photo handling                                                      */
+/* Photo collection + download                                         */
 /* ------------------------------------------------------------------ */
 
 /** Every remote photo URL the scene references, in a stable order. */
@@ -41,15 +29,28 @@ function sizedUrl(url: string, width: number): string {
   return u.toString();
 }
 
-/** Download photos into `<outDir>/photos` and return remote URL -> relative file. */
-export async function downloadPhotos(
+export interface PhotoFile {
+  /** e.g. photo-01.jpg */
+  file: string;
+  buffer: Buffer;
+}
+
+export interface PhotoDownloadResult {
+  files: PhotoFile[];
+  /** remote listing photo URL -> local file name */
+  byUrl: Map<string, string>;
+}
+
+/**
+ * Download listing photos into memory. Storage backends (filesystem for local /
+ * CLI, Vercel Blob for hosted) decide where the buffers are written.
+ */
+export async function downloadPhotoBuffers(
   urls: string[],
-  outDir: string,
   log: (msg: string) => void = () => {}
-): Promise<Map<string, string>> {
-  const dir = path.join(outDir, "photos");
-  await fsp.mkdir(dir, { recursive: true });
-  const mapping = new Map<string, string>();
+): Promise<PhotoDownloadResult> {
+  const byUrl = new Map<string, string>();
+  const files: PhotoFile[] = [];
   let next = 1;
   const queue = [...urls];
   const worker = async () => {
@@ -59,16 +60,19 @@ export async function downloadPhotos(
       const file = `photo-${String(index).padStart(2, "0")}.jpg`;
       try {
         const res = await fetch(sizedUrl(url, 1000), {
-          headers: { "User-Agent": UA, Accept: "image/jpeg,image/png,image/*;q=0.8,*/*;q=0.5" },
+          headers: {
+            "User-Agent": PHOTO_USER_AGENT,
+            Accept: "image/jpeg,image/png,image/*;q=0.8,*/*;q=0.5",
+          },
           signal: AbortSignal.timeout(30_000),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const type = res.headers.get("content-type") ?? "";
         if (!type.startsWith("image/")) throw new Error(`unexpected content-type ${type}`);
-        const buf = Buffer.from(await res.arrayBuffer());
-        if (buf.length < 2000) throw new Error("image too small");
-        await fsp.writeFile(path.join(dir, file), buf);
-        mapping.set(url, `photos/${file}`);
+        const buffer = Buffer.from(await res.arrayBuffer());
+        if (buffer.length < 2000) throw new Error("image too small");
+        files.push({ file, buffer });
+        byUrl.set(url, file);
       } catch (err: any) {
         log(`  ! photo failed (${err?.message ?? err}), falling back to remote URL`);
         next--;
@@ -76,12 +80,18 @@ export async function downloadPhotos(
     }
   };
   await Promise.all(Array.from({ length: Math.min(5, queue.length) }, worker));
-  return mapping;
+  files.sort((a, b) => a.file.localeCompare(b.file));
+  return { files, byUrl };
 }
 
+/* ------------------------------------------------------------------ */
+/* Localization of photo URLs in a SceneSpec                           */
+/* ------------------------------------------------------------------ */
+
 /**
- * Rewrite remote photo URLs in a SceneSpec to local relative paths using the
- * downloaded mapping. Pure function so it is easy to test.
+ * Rewrite remote photo URLs in a SceneSpec using the downloaded mapping.
+ * The mapping values are whatever the viewer can load: `/listings/<slug>/photos/...`
+ * for local files, or absolute blob URLs on Vercel Blob. Pure function.
  */
 export function localizePhotos(
   spec: SceneSpec,
@@ -117,69 +127,4 @@ export function localizePhotos(
     photos,
   };
   return SceneSpecSchema.parse(next);
-}
-
-/* ------------------------------------------------------------------ */
-/* Viewer build                                                        */
-/* ------------------------------------------------------------------ */
-
-/** Build the Vite/React viewer into `outDir` (clearing it first). */
-export async function buildViewer(outDir: string): Promise<void> {
-  await build({
-    configFile: false,
-    root: REPO_ROOT,
-    base: "./",
-    plugins: [react()],
-    logLevel: "warn",
-    publicDir: false,
-    build: {
-      outDir,
-      emptyOutDir: true,
-      target: "es2022",
-      chunkSizeWarningLimit: 2500,
-    },
-  });
-}
-
-/* ------------------------------------------------------------------ */
-/* Static server (for --serve)                                         */
-/* ------------------------------------------------------------------ */
-
-const MIME: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".png": "image/png",
-  ".svg": "image/svg+xml",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2",
-};
-
-export function startStaticServer(dir: string, port = 4173): http.Server {
-  const rootDir = path.resolve(dir);
-  const server = http.createServer((req, res) => {
-    try {
-      const url = new URL(req.url ?? "/", "http://localhost");
-      let rel = decodeURIComponent(url.pathname);
-      if (rel.endsWith("/")) rel += "index.html";
-      const file = path.resolve(rootDir, "." + rel);
-      if (!file.startsWith(rootDir)) {
-        res.writeHead(403).end("Forbidden");
-        return;
-      }
-      const data = fs.readFileSync(file);
-      res.writeHead(200, {
-        "Content-Type": MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream",
-        "Cache-Control": "no-cache",
-      });
-      res.end(data);
-    } catch {
-      res.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");
-    }
-  });
-  server.listen(port);
-  return server;
 }

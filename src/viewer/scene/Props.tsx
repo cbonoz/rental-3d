@@ -2,13 +2,13 @@ import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox, useTexture } from "@react-three/drei";
-import type { Palette, Prop } from "../../shared/schema.ts";
-import { useViewer } from "../store.ts";
+import type { Palette, Prop } from "../../shared/schema";
+import { useViewer } from "../store";
 import {
   blanketTexture,
   booksTexture,
   rugTexture,
-} from "../textures.ts";
+} from "../textures";
 
 type V3 = [number, number, number];
 

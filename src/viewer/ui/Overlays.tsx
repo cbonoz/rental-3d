@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
-import type { EffectType, RoomType, SceneSpec } from "../../shared/schema.ts";
-import { useViewer } from "../store.ts";
-import { walkInput } from "../walkInput.ts";
+import type { EffectType, RoomType, SceneSpec } from "../../shared/schema";
+import { useViewer } from "../store";
+import { walkInput } from "../walkInput";
 
 const ROOM_ICON: Record<RoomType, string> = {
   main: "🏡",

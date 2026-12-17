@@ -1,4 +1,4 @@
-import type { Opening, RoomType, Wall } from "../shared/schema.ts";
+import type { Opening, RoomType, Wall } from "../shared/schema";
 
 export type Side = "E" | "S" | "W" | "N";
 export type FloorKind = "wood" | "tile" | "outdoor";

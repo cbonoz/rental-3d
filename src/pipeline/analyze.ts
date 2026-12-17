@@ -1,5 +1,5 @@
-import type { Listing, Palette, Photo } from "../shared/schema.ts";
-import type { RoomHint } from "./layout.ts";
+import type { Listing, Palette, Photo } from "../shared/schema";
+import type { RoomHint } from "./layout";
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */

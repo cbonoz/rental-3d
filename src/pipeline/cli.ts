@@ -1,48 +1,25 @@
-import fs from "node:fs";
+#!/usr/bin/env bun
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { spawn } from "node:child_process";
-import { ListingSchema, type Listing } from "../shared/schema.ts";
-import { fetchListing, FetchError } from "./fetch.ts";
-import { analyzeListing } from "./analyze.ts";
-import { buildSceneSpec } from "./scene.ts";
-import {
-  REPO_ROOT,
-  buildViewer,
-  collectPhotoUrls,
-  downloadPhotos,
-  localizePhotos,
-  startStaticServer,
-} from "./emit.ts";
+import { ListingSchema, type Listing } from "../shared/schema";
+import { fetchListing, FetchError } from "./fetch";
+import { generateListing } from "../lib/generate";
+import { createFsStorage } from "../lib/storage";
 
 interface Args {
   input?: string;
   fixture?: string;
   outRoot: string;
-  serve: boolean;
-  port: number;
-  open: boolean;
   saveFixture?: string;
-  skipBuild: boolean;
 }
 
 function parseArgs(argv: string[]): Args {
-  const args: Args = {
-    outRoot: path.join(REPO_ROOT, "out"),
-    serve: false,
-    port: 4173,
-    open: false,
-    skipBuild: false,
-  };
+  const args: Args = { outRoot: process.cwd() };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--fixture") args.fixture = argv[++i];
     else if (a === "--out") args.outRoot = path.resolve(argv[++i]);
-    else if (a === "--serve") args.serve = true;
-    else if (a === "--port") args.port = parseInt(argv[++i], 10);
-    else if (a === "--open") args.open = true;
     else if (a === "--save-fixture") args.saveFixture = argv[++i];
-    else if (a === "--skip-build") args.skipBuild = true;
     else if (a === "--help" || a === "-h") {
       printHelp();
       process.exit(0);
@@ -57,25 +34,23 @@ function parseArgs(argv: string[]): Args {
 }
 
 function printHelp() {
-  console.log(`rental-3d — turn an Airbnb listing into an interactive 3D walkthrough site
+  console.log(`rental-3d — generate a 3D walkthrough for an Airbnb listing (Next.js + Bun)
 
 Usage:
-  pnpm generate <airbnb-url> [options]
-  pnpm generate --fixture fixtures/airbnb-35160747/listing.json [options]
+  bun run generate <airbnb-url> [options]
+  bun run generate --fixture fixtures/airbnb-35160747/listing.json [options]
+
+Writes data/listings/<slug>.json and public/listings/<slug>/photos/.
+Start the site with "bun run dev" and open /listings/<slug>.
 
 Options:
   --fixture <file>       Use a saved normalized listing instead of fetching
-  --out <dir>            Output root (default: ./out)
-  --serve                Serve the generated site after building
-  --port <n>             Port for --serve (default: 4173)
-  --open                 Open the served site in the browser
+  --out <dir>            Project root to write into (default: current directory)
   --save-fixture <file>  Save the normalized listing JSON for offline reuse
-  --skip-build           Reuse the existing viewer build (faster iteration)
 `);
 }
 
 const log = (msg: string) => console.log(msg);
-const step = (n: number, title: string) => log(`\n[${n}/5] ${title}`);
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -85,8 +60,7 @@ async function main() {
   }
   const t0 = Date.now();
 
-  /* 1. fetch / load */
-  step(1, "Fetching listing");
+  log("[1/4] Fetching listing");
   let listing: Listing;
   if (args.fixture) {
     listing = ListingSchema.parse(JSON.parse(await fsp.readFile(args.fixture, "utf8")));
@@ -98,8 +72,7 @@ async function main() {
     log(
       `  ${listing.photos.length} photos · ${listing.amenities.length} amenities · ${listing.guests} guests · ${listing.bedrooms} bed / ${listing.baths} bath`
     );
-    // cache the normalized listing for offline runs
-    const cacheDir = path.join(REPO_ROOT, ".cache", "listings");
+    const cacheDir = path.join(process.cwd(), ".cache", "listings");
     await fsp.mkdir(cacheDir, { recursive: true });
     await fsp.writeFile(path.join(cacheDir, `${listing.id}.json`), JSON.stringify(listing, null, 1));
   }
@@ -109,64 +82,17 @@ async function main() {
     log(`  saved fixture → ${args.saveFixture}`);
   }
 
-  /* 2. analyze */
-  step(2, "Analyzing listing");
-  const analysis = analyzeListing(listing);
-  log(`  rooms: ${analysis.rooms.map((r) => `${r.name} (${r.w}×${r.d}m)`).join(", ")}`);
-  log(
-    `  key features: ${analysis.features.map((f) => f.label).join(", ") || "(none detected)"}`
-  );
-  log(
-    `  style: ${analysis.palette.accent} accent${analysis.sqft ? ` · listing states ~${analysis.sqft} ft²` : ""}`
-  );
-
-  /* 3. scene spec */
-  step(3, "Building 3D scene spec");
-  const spec = buildSceneSpec(listing, analysis);
-  log(
-    `  ${spec.rooms.length} rooms · ${spec.walls.length} walls · ${spec.props.length} props · ${spec.hotspots.length} hotspots · ${spec.tour.length} tour steps`
-  );
-
-  /* 4. emit static site */
-  step(4, "Rendering static site");
-  const outDir = path.join(args.outRoot, spec.slug);
-  if (args.skipBuild) {
-    await fsp.mkdir(outDir, { recursive: true });
-  } else {
-    const tBuild = Date.now();
-    await buildViewer(outDir);
-    log(`  viewer built in ${((Date.now() - tBuild) / 1000).toFixed(1)}s`);
-  }
-
-  /* 5. photos + data */
-  step(5, "Downloading photos & writing data");
-  const urls = collectPhotoUrls(spec);
-  const mapping = await downloadPhotos(urls, outDir, log);
-  const localized = localizePhotos(spec, mapping);
-  await fsp.writeFile(path.join(outDir, "listing.json"), JSON.stringify(localized, null, 1));
-  await fsp.writeFile(
-    path.join(outDir, ".nojekyll"),
-    ""
-  );
-  log(`  ${mapping.size}/${urls.length} photos saved to photos/`);
-  log(`  wrote listing.json (${(JSON.stringify(localized).length / 1024).toFixed(1)} KB)`);
+  const storage = createFsStorage(args.outRoot);
+  const { spec, photoCount, photoTotal } = await generateListing(listing, {
+    storage,
+    log,
+  });
 
   log(`\n✔ Done in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-  log(`  Site:   ${path.relative(process.cwd(), path.join(outDir, "index.html"))}`);
-  log(`  Open:   cd ${path.relative(process.cwd(), outDir)} && python3 -m http.server 4173`);
-
-  if (args.serve) {
-    const server = startStaticServer(outDir, args.port);
-    server.on("error", (err: any) => {
-      console.error(`\nCould not start server on port ${args.port}: ${err.message}`);
-      process.exit(1);
-    });
-    const url = `http://localhost:${args.port}/`;
-    log(`  Serving at ${url} (Ctrl+C to stop)`);
-    if (args.open && process.platform === "darwin") {
-      spawn("open", [url], { stdio: "ignore", detached: true }).unref();
-    }
-  }
+  log(`  Next.js route: /listings/${spec.slug}`);
+  log(`  Spec:          ${path.relative(process.cwd(), path.join(args.outRoot, "data", "listings", `${spec.slug}.json`))}`);
+  log(`  Photos:        ${path.relative(process.cwd(), path.join(args.outRoot, "public", "listings", spec.slug, "photos"))}/ (${photoCount}/${photoTotal})`);
+  log(`  Preview:       bun run dev  →  http://localhost:3000/listings/${spec.slug}`);
 }
 
 main().catch((err) => {

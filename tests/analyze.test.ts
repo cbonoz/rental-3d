@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { ListingSchema } from "../src/shared/schema.ts";
-import { analyzeListing, sentencesOf } from "../src/pipeline/analyze.ts";
+import { describe, expect, it } from "bun:test";
+import { ListingSchema } from "../src/shared/schema";
+import { analyzeListing, sentencesOf } from "../src/pipeline/analyze";
 
 const FIXTURE_DIR = path.resolve(process.cwd(), "fixtures/airbnb-35160747");
 const listing = ListingSchema.parse(

@@ -1,0 +1,1795 @@
+{
+ "version": 1,
+ "id": "35160747",
+ "slug": "35160747-cozy-vermont-mini-house",
+ "title": "Cozy Vermont mini-house",
+ "subtitle": "Entire home in Pownal, Vermont, United States",
+ "summary": "Convenient to the Clark Art Institute, Mass MoCA, & Bennington, VT",
+ "location": "Pownal, Vermont, United States",
+ "stats": [
+  {
+   "label": "Guests",
+   "value": "2"
+  },
+  {
+   "label": "Bedrooms",
+   "value": "1"
+  },
+  {
+   "label": "Beds",
+   "value": "1"
+  },
+  {
+   "label": "Baths",
+   "value": "1"
+  },
+  {
+   "label": "Rating",
+   "value": "4.98 ★ (317)"
+  },
+  {
+   "label": "Interior",
+   "value": "~570 ft²"
+  },
+  {
+   "label": "Host",
+   "value": "Superhost · Mark"
+  }
+ ],
+ "highlights": [
+  {
+   "title": "Top 5% of homes",
+   "body": "This home is highly ranked based on ratings, reviews, and reliability."
+  },
+  {
+   "title": "In Pownal near local sights",
+   "body": "The Clark and Williams College are about a 10-minute drive away, with Bennington also nearby."
+  },
+  {
+   "title": "A sculptural mini-house",
+   "body": "Sculptural white walls and custom built-ins give this 570-square-foot mini-house its distinctive shape."
+  },
+  {
+   "title": "Cozy and peaceful, guests say",
+   "body": "A couple of guests describe completed repeat stays, while many others mention the home's cozy, peaceful feel."
+  },
+  {
+   "title": "Hosted by Mark",
+   "body": "Superhost · 8 years hosting"
+  }
+ ],
+ "palette": {
+  "skyTop": "#b4d2e4",
+  "skyBottom": "#eef2e9",
+  "grass": "#86a271",
+  "plaster": "#f5f1e8",
+  "woodFloor": "#bb8f62",
+  "deck": "#9b7d5b",
+  "accent": "#3d6a54",
+  "accentSoft": "#e1ebe2",
+  "ink": "#1f2a24",
+  "muted": "#6d766e"
+ },
+ "rooms": [
+  {
+   "id": "main",
+   "name": "Living · Kitchen · Dining",
+   "type": "main",
+   "x": -4.65,
+   "z": -4.1,
+   "w": 5.6,
+   "d": 4.6,
+   "height": 2.7,
+   "floor": "wood",
+   "enclosed": true,
+   "features": [
+    "living",
+    "kitchen",
+    "dining",
+    "desk",
+    "sculptural"
+   ],
+   "description": "There is a main space with a seating area, a sleeping nook with a queen-sized bed, and a kitchen.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-01.jpg"
+  },
+  {
+   "id": "bedroom-1",
+   "name": "Bedroom · Queen bed",
+   "type": "bedroom",
+   "x": 0.95,
+   "z": -4.1,
+   "w": 3.5,
+   "d": 3.2,
+   "height": 2.7,
+   "floor": "wood",
+   "enclosed": true,
+   "features": [
+    "sleeping"
+   ],
+   "description": "Queen bed (1 queen bed).",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-02.jpg"
+  },
+  {
+   "id": "bathroom-1",
+   "name": "Bathroom",
+   "type": "bathroom",
+   "x": 0.95,
+   "z": -0.9,
+   "w": 2.5,
+   "d": 2.2,
+   "height": 2.7,
+   "floor": "tile",
+   "enclosed": true,
+   "features": [
+    "bathroom"
+   ],
+   "description": "The bathroom has a custom-made bench and a shower.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-03.jpg"
+  },
+  {
+   "id": "utility-1",
+   "name": "Utility · Laundry",
+   "type": "utility",
+   "x": 3.45,
+   "z": -0.9,
+   "w": 1.8,
+   "d": 1.7,
+   "height": 2.7,
+   "floor": "tile",
+   "enclosed": true,
+   "features": [
+    "laundry"
+   ],
+   "description": "A small utility room has a washer/dryer.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-04.jpg"
+  },
+  {
+   "id": "outdoor-1",
+   "name": "Backyard · Fire pit",
+   "type": "outdoor",
+   "x": -5.25,
+   "z": 0.5,
+   "w": 6.2,
+   "d": 3.6,
+   "height": 2.7,
+   "floor": "outdoor",
+   "enclosed": false,
+   "features": [
+    "outdoor",
+    "firepit"
+   ],
+   "description": "It is set in a tranquil clearing surrounded by beautiful trees on a private Vermont dirt road, and is the perfect base for exploring northern Berkshire County's cultural gems and southern Vermont's picturesque towns and natural…",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-05.jpg"
+  }
+ ],
+ "walls": [
+  {
+   "id": "w1",
+   "x1": -4.65,
+   "z1": -4.1,
+   "x2": -4.65,
+   "z2": 0.5,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "main"
+   ],
+   "exterior": true,
+   "openings": [
+    {
+     "id": "door5",
+     "type": "door",
+     "offset": 1.8,
+     "width": 1,
+     "height": 2.05,
+     "sill": 0,
+     "leaf": true,
+     "hinge": "start",
+     "swing": 1,
+     "openAngle": 100,
+     "entrance": true,
+     "connects": [
+      "main"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w2",
+   "x1": 0.95,
+   "z1": -4.1,
+   "x2": 0.95,
+   "z2": -0.9,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "main",
+    "bedroom-1"
+   ],
+   "exterior": false,
+   "openings": [
+    {
+     "id": "d1",
+     "type": "door",
+     "offset": 1.075,
+     "width": 1.05,
+     "height": 2.05,
+     "sill": 0,
+     "leaf": true,
+     "hinge": "start",
+     "swing": 1,
+     "openAngle": 100,
+     "connects": [
+      "bedroom-1",
+      "main"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w3",
+   "x1": 0.95,
+   "z1": -0.9,
+   "x2": 0.95,
+   "z2": 0.5,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "main",
+    "bathroom-1"
+   ],
+   "exterior": false,
+   "openings": []
+  },
+  {
+   "id": "w4",
+   "x1": 0.95,
+   "z1": 0.5,
+   "x2": 0.95,
+   "z2": 1.3,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bathroom-1",
+    "outdoor-1"
+   ],
+   "exterior": true,
+   "openings": []
+  },
+  {
+   "id": "w5",
+   "x1": 3.45,
+   "z1": -0.9,
+   "x2": 3.45,
+   "z2": 0.8,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bathroom-1",
+    "utility-1"
+   ],
+   "exterior": false,
+   "openings": [
+    {
+     "id": "d3",
+     "type": "door",
+     "offset": 0.325,
+     "width": 1.05,
+     "height": 2.05,
+     "sill": 0,
+     "leaf": true,
+     "hinge": "start",
+     "swing": 1,
+     "openAngle": 100,
+     "connects": [
+      "bathroom-1",
+      "utility-1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w6",
+   "x1": 3.45,
+   "z1": 0.8,
+   "x2": 3.45,
+   "z2": 1.3,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bathroom-1"
+   ],
+   "exterior": true,
+   "openings": []
+  },
+  {
+   "id": "w7",
+   "x1": 4.45,
+   "z1": -4.1,
+   "x2": 4.45,
+   "z2": -0.9,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bedroom-1"
+   ],
+   "exterior": true,
+   "openings": [
+    {
+     "id": "win6",
+     "type": "window",
+     "offset": 1.088,
+     "width": 1.024,
+     "height": 1.25,
+     "sill": 0.85,
+     "connects": [
+      "bedroom-1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w8",
+   "x1": 5.25,
+   "z1": -0.9,
+   "x2": 5.25,
+   "z2": 0.8,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "utility-1"
+   ],
+   "exterior": true,
+   "openings": [
+    {
+     "id": "win7",
+     "type": "window",
+     "offset": 0.5,
+     "width": 0.7,
+     "height": 0.8,
+     "sill": 1.45,
+     "connects": [
+      "utility-1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w9",
+   "x1": -4.65,
+   "z1": -4.1,
+   "x2": 0.95,
+   "z2": -4.1,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "main"
+   ],
+   "exterior": true,
+   "openings": [
+    {
+     "id": "win8",
+     "type": "window",
+     "offset": 0.504,
+     "width": 1.792,
+     "height": 1,
+     "sill": 1.2,
+     "connects": [
+      "main"
+     ]
+    },
+    {
+     "id": "win9",
+     "type": "window",
+     "offset": 3.304,
+     "width": 1.792,
+     "height": 1,
+     "sill": 1.2,
+     "connects": [
+      "main"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w10",
+   "x1": 0.95,
+   "z1": -4.1,
+   "x2": 4.45,
+   "z2": -4.1,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bedroom-1"
+   ],
+   "exterior": true,
+   "openings": [
+    {
+     "id": "win10",
+     "type": "window",
+     "offset": 1.19,
+     "width": 1.12,
+     "height": 1.25,
+     "sill": 0.85,
+     "connects": [
+      "bedroom-1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w11",
+   "x1": 0.95,
+   "z1": -0.9,
+   "x2": 3.45,
+   "z2": -0.9,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bedroom-1",
+    "bathroom-1"
+   ],
+   "exterior": false,
+   "openings": [
+    {
+     "id": "d2",
+     "type": "door",
+     "offset": 0.725,
+     "width": 1.05,
+     "height": 2.05,
+     "sill": 0,
+     "leaf": true,
+     "hinge": "start",
+     "swing": 1,
+     "openAngle": 100,
+     "connects": [
+      "bathroom-1",
+      "bedroom-1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w12",
+   "x1": 3.45,
+   "z1": -0.9,
+   "x2": 4.45,
+   "z2": -0.9,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bedroom-1",
+    "utility-1"
+   ],
+   "exterior": false,
+   "openings": []
+  },
+  {
+   "id": "w13",
+   "x1": 4.45,
+   "z1": -0.9,
+   "x2": 5.25,
+   "z2": -0.9,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "utility-1"
+   ],
+   "exterior": true,
+   "openings": []
+  },
+  {
+   "id": "w14",
+   "x1": -4.65,
+   "z1": 0.5,
+   "x2": 0.95,
+   "z2": 0.5,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "main",
+    "outdoor-1"
+   ],
+   "exterior": true,
+   "openings": [
+    {
+     "id": "g4",
+     "type": "glassDoor",
+     "offset": 1.6,
+     "width": 2.4,
+     "height": 2.15,
+     "sill": 0,
+     "connects": [
+      "main",
+      "outdoor-1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w15",
+   "x1": 3.45,
+   "z1": 0.8,
+   "x2": 5.25,
+   "z2": 0.8,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "utility-1"
+   ],
+   "exterior": true,
+   "openings": [
+    {
+     "id": "win11",
+     "type": "window",
+     "offset": 0.55,
+     "width": 0.7,
+     "height": 0.8,
+     "sill": 1.45,
+     "connects": [
+      "utility-1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w16",
+   "x1": 0.95,
+   "z1": 1.3,
+   "x2": 3.45,
+   "z2": 1.3,
+   "height": 2.7,
+   "thickness": 0.16,
+   "roomIds": [
+    "bathroom-1"
+   ],
+   "exterior": true,
+   "openings": [
+    {
+     "id": "win12",
+     "type": "window",
+     "offset": 0.9,
+     "width": 0.7,
+     "height": 0.8,
+     "sill": 1.45,
+     "connects": [
+      "bathroom-1"
+     ]
+    }
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "p1-kitchenRun",
+   "kind": "kitchenRun",
+   "roomId": "main",
+   "x": -3.224,
+   "z": -3.76,
+   "rot": 0,
+   "w": 2.35
+  },
+  {
+   "id": "p2-fridge",
+   "kind": "fridge",
+   "roomId": "main",
+   "x": -1.628,
+   "z": -3.72,
+   "rot": 0
+  },
+  {
+   "id": "p3-coffeeMaker",
+   "kind": "coffeeMaker",
+   "roomId": "main",
+   "x": -3.189,
+   "z": -3.74,
+   "y": 0.94,
+   "rot": 0
+  },
+  {
+   "id": "p4-diningTable",
+   "kind": "diningTable",
+   "roomId": "main",
+   "x": -0.1,
+   "z": -2.6,
+   "rot": 0
+  },
+  {
+   "id": "p5-diningChair",
+   "kind": "diningChair",
+   "roomId": "main",
+   "x": -0.95,
+   "z": -2.6,
+   "rot": 1.5707963267948966
+  },
+  {
+   "id": "p6-diningChair",
+   "kind": "diningChair",
+   "roomId": "main",
+   "x": -0.1,
+   "z": -1.75,
+   "rot": 3.141592653589793
+  },
+  {
+   "id": "p7-sofa",
+   "kind": "sofa",
+   "roomId": "main",
+   "x": -2.522,
+   "z": 0,
+   "rot": 3.141592653589793
+  },
+  {
+   "id": "p8-rug",
+   "kind": "rug",
+   "roomId": "main",
+   "x": -2.522,
+   "z": -1,
+   "w": 2.5,
+   "d": 1.95
+  },
+  {
+   "id": "p9-coffeeTable",
+   "kind": "coffeeTable",
+   "roomId": "main",
+   "x": -2.522,
+   "z": -1.08,
+   "rot": 0
+  },
+  {
+   "id": "p10-armchair",
+   "kind": "armchair",
+   "roomId": "main",
+   "x": -0.73,
+   "z": -0.78,
+   "rot": -1.5707963267948966
+  },
+  {
+   "id": "p11-desk",
+   "kind": "desk",
+   "roomId": "main",
+   "x": -4.19,
+   "z": -2.95,
+   "rot": 1.5707963267948966,
+   "w": 1.1
+  },
+  {
+   "id": "p12-deskChair",
+   "kind": "deskChair",
+   "roomId": "main",
+   "x": -3.61,
+   "z": -2.95,
+   "rot": -1.5707963267948966
+  },
+  {
+   "id": "p13-laptop",
+   "kind": "laptop",
+   "roomId": "main",
+   "x": -4.15,
+   "z": -2.95,
+   "y": 0.76,
+   "rot": 1.5707963267948966
+  },
+  {
+   "id": "p14-floorLamp",
+   "kind": "floorLamp",
+   "roomId": "main",
+   "x": -1.202,
+   "z": 0.2,
+   "rot": 0
+  },
+  {
+   "id": "p15-plant",
+   "kind": "plant",
+   "roomId": "main",
+   "x": 0.61,
+   "z": 0.18,
+   "rot": 0,
+   "seed": 3
+  },
+  {
+   "id": "p16-bookshelf",
+   "kind": "bookshelf",
+   "roomId": "main",
+   "x": 0.73,
+   "z": -0.696,
+   "rot": -1.5707963267948966,
+   "w": 1
+  },
+  {
+   "id": "p17-bed",
+   "kind": "bed",
+   "roomId": "bedroom-1",
+   "x": 2.7,
+   "z": -2.735,
+   "rot": 0
+  },
+  {
+   "id": "p18-nightstand",
+   "kind": "nightstand",
+   "roomId": "bedroom-1",
+   "x": 1.575,
+   "z": -3.6,
+   "rot": 0
+  },
+  {
+   "id": "p19-nightstand",
+   "kind": "nightstand",
+   "roomId": "bedroom-1",
+   "x": 3.825,
+   "z": -3.6,
+   "rot": 0
+  },
+  {
+   "id": "p20-tableLamp",
+   "kind": "tableLamp",
+   "roomId": "bedroom-1",
+   "x": 3.825,
+   "z": -3.6,
+   "y": 0.52,
+   "rot": 0
+  },
+  {
+   "id": "p21-rug",
+   "kind": "rug",
+   "roomId": "bedroom-1",
+   "x": 2.7,
+   "z": -1.86,
+   "w": 2.2,
+   "d": 1.6
+  },
+  {
+   "id": "p22-wardrobe",
+   "kind": "wardrobe",
+   "roomId": "bedroom-1",
+   "x": 4.12,
+   "z": -1.72,
+   "rot": -1.5707963267948966,
+   "w": 1.2
+  },
+  {
+   "id": "p23-plant",
+   "kind": "plant",
+   "roomId": "bedroom-1",
+   "x": 1.27,
+   "z": -1.22,
+   "rot": 0,
+   "seed": 7
+  },
+  {
+   "id": "p24-vanity",
+   "kind": "vanity",
+   "roomId": "bathroom-1",
+   "x": 1.3,
+   "z": -0.43,
+   "rot": 1.5707963267948966
+  },
+  {
+   "id": "p25-shower",
+   "kind": "shower",
+   "roomId": "bathroom-1",
+   "x": 1.45,
+   "z": 0.8,
+   "rot": 2.246
+  },
+  {
+   "id": "p26-toilet",
+   "kind": "toilet",
+   "roomId": "bathroom-1",
+   "x": 2.931,
+   "z": 0.88,
+   "rot": 3.141592653589793
+  },
+  {
+   "id": "p27-washer",
+   "kind": "washer",
+   "roomId": "utility-1",
+   "x": 4.01,
+   "z": -0.52,
+   "rot": 0
+  },
+  {
+   "id": "p28-dryer",
+   "kind": "dryer",
+   "roomId": "utility-1",
+   "x": 4.69,
+   "z": -0.52,
+   "rot": 0
+  },
+  {
+   "id": "p29-shelf",
+   "kind": "shelf",
+   "roomId": "utility-1",
+   "x": 4.35,
+   "z": -0.52,
+   "y": 1.62,
+   "rot": 0,
+   "w": 1.45
+  },
+  {
+   "id": "p30-firePit",
+   "kind": "firePit",
+   "roomId": "outdoor-1",
+   "x": -3.85,
+   "z": 2.66,
+   "rot": 0
+  },
+  {
+   "id": "p31-outdoorChair",
+   "kind": "outdoorChair",
+   "roomId": "outdoor-1",
+   "x": -4.8,
+   "z": 2.66,
+   "rot": 1.5707963267948966
+  },
+  {
+   "id": "p32-outdoorChair",
+   "kind": "outdoorChair",
+   "roomId": "outdoor-1",
+   "x": -2.9,
+   "z": 2.66,
+   "rot": -1.5707963267948966
+  },
+  {
+   "id": "p33-outdoorChair",
+   "kind": "outdoorChair",
+   "roomId": "outdoor-1",
+   "x": -3.85,
+   "z": 3.61,
+   "rot": 3.141592653589793
+  },
+  {
+   "id": "p34-acUnit",
+   "kind": "acUnit",
+   "roomId": "main",
+   "x": -4.54,
+   "z": -3.2,
+   "y": 2.38,
+   "rot": 1.5707963267948966
+  },
+  {
+   "id": "p35-car",
+   "kind": "car",
+   "roomId": "outdoor-1",
+   "x": 6.85,
+   "z": 4.7,
+   "rot": -0.35,
+   "variant": "car"
+  },
+  {
+   "id": "p36-tree",
+   "kind": "tree",
+   "roomId": "outdoor-1",
+   "x": -6.716,
+   "z": 5.625,
+   "variant": "leafy",
+   "seed": 24
+  },
+  {
+   "id": "p37-tree",
+   "kind": "tree",
+   "roomId": "outdoor-1",
+   "x": -8.46,
+   "z": -0.006,
+   "variant": "pine",
+   "seed": 31
+  },
+  {
+   "id": "p38-tree",
+   "kind": "tree",
+   "roomId": "outdoor-1",
+   "x": -7.165,
+   "z": -5.541,
+   "variant": "leafy",
+   "seed": 38
+  },
+  {
+   "id": "p39-tree",
+   "kind": "tree",
+   "roomId": "outdoor-1",
+   "x": -1.306,
+   "z": -6.106,
+   "variant": "pine",
+   "seed": 45
+  },
+  {
+   "id": "p40-tree",
+   "kind": "tree",
+   "roomId": "outdoor-1",
+   "x": 4.237,
+   "z": -6.737,
+   "variant": "leafy",
+   "seed": 52
+  },
+  {
+   "id": "p41-tree",
+   "kind": "tree",
+   "roomId": "outdoor-1",
+   "x": 8.799,
+   "z": -2.618,
+   "variant": "pine",
+   "seed": 59
+  },
+  {
+   "id": "p42-tree",
+   "kind": "tree",
+   "roomId": "outdoor-1",
+   "x": -10.45,
+   "z": -8.6,
+   "variant": "pine",
+   "seed": -196
+  },
+  {
+   "id": "p43-tree",
+   "kind": "tree",
+   "roomId": "outdoor-1",
+   "x": 10.45,
+   "z": -9.1,
+   "variant": "leafy",
+   "seed": 72
+  },
+  {
+   "id": "p44-tree",
+   "kind": "tree",
+   "roomId": "outdoor-1",
+   "x": -7.35,
+   "z": -10.6,
+   "variant": "pine",
+   "seed": -170
+  },
+  {
+   "id": "p45-tree",
+   "kind": "tree",
+   "roomId": "outdoor-1",
+   "x": 2.625,
+   "z": -11.6,
+   "variant": "leafy",
+   "seed": -47
+  },
+  {
+   "id": "p46-tree",
+   "kind": "tree",
+   "roomId": "outdoor-1",
+   "x": -12.25,
+   "z": 1,
+   "variant": "pine",
+   "seed": -152
+  },
+  {
+   "id": "p47-stone",
+   "kind": "stone",
+   "roomId": "outdoor-1",
+   "x": -5.5,
+   "z": -1.8,
+   "rot": -1.7207963267948965,
+   "seed": 0
+  },
+  {
+   "id": "p48-stone",
+   "kind": "stone",
+   "roomId": "outdoor-1",
+   "x": -6.22,
+   "z": -1.8,
+   "rot": -1.3707963267948966,
+   "seed": 1
+  },
+  {
+   "id": "p49-stone",
+   "kind": "stone",
+   "roomId": "outdoor-1",
+   "x": -6.94,
+   "z": -1.8,
+   "rot": -1.7207963267948965,
+   "seed": 2
+  },
+  {
+   "id": "p50-stone",
+   "kind": "stone",
+   "roomId": "outdoor-1",
+   "x": -7.66,
+   "z": -1.8,
+   "rot": -1.3707963267948966,
+   "seed": 3
+  },
+  {
+   "id": "p51-photoFrame",
+   "kind": "photoFrame",
+   "roomId": "main",
+   "x": -4.54,
+   "z": -0.4,
+   "y": 1.58,
+   "rot": 1.5707963267948966,
+   "w": 0.92,
+   "h": 0.69,
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-01.jpg"
+  },
+  {
+   "id": "p52-keypad",
+   "kind": "keypad",
+   "roomId": "main",
+   "x": -4.37,
+   "z": -1.16,
+   "y": 1.35,
+   "rot": 1.5707963267948966
+  }
+ ],
+ "hotspots": [
+  {
+   "id": "kitchen",
+   "label": "Kitchen",
+   "icon": "🍳",
+   "category": "Cooking",
+   "roomId": "main",
+   "position": [
+    -3.224,
+    1.34,
+    -3.76
+   ],
+   "description": "There is a main space with a seating area, a sleeping nook with a queen-sized bed, and a kitchen. Kitchen, Refrigerator, Cooking basics, Dishes and silverware, Stove, Coffee maker. Coffee maker on hand for slow mornings.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-01.jpg",
+   "effect": {
+    "type": "steam",
+    "position": [
+     -3.189,
+     0.94,
+     -3.74
+    ]
+   },
+   "camera": {
+    "position": [
+     0.53,
+     1.55,
+     0.08
+    ],
+    "target": [
+     -3.224,
+     1.34,
+     -3.76
+    ]
+   },
+   "featured": true
+  },
+  {
+   "id": "sleeping",
+   "label": "Queen bed",
+   "icon": "🛏️",
+   "category": "Sleeping",
+   "roomId": "bedroom-1",
+   "position": [
+    2.7,
+    1.25,
+    -2.735
+   ],
+   "description": "Sleeping arrangement — Bedroom: 1 queen bed. Essentials, Hangers.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-02.jpg",
+   "effect": {
+    "type": "glow",
+    "position": [
+     3.825,
+     0.92,
+     -3.6
+    ]
+   },
+   "camera": {
+    "position": [
+     3.33,
+     4.4,
+     0.09
+    ],
+    "target": [
+     2.7,
+     1.25,
+     -2.735
+    ]
+   },
+   "featured": true
+  },
+  {
+   "id": "bathroom",
+   "label": "Shower & bath",
+   "icon": "🚿",
+   "category": "Bathroom",
+   "roomId": "bathroom-1",
+   "position": [
+    1.45,
+    1.55,
+    0.8
+   ],
+   "description": "The bathroom has a custom-made bench and a shower. Shampoo, Body soap, Hot water.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-03.jpg",
+   "effect": {
+    "type": "water",
+    "position": [
+     1.45,
+     1.98,
+     0.8
+    ]
+   },
+   "camera": {
+    "position": [
+     2.75,
+     5.298,
+     2.45
+    ],
+    "target": [
+     1.45,
+     1.3,
+     0.8
+    ]
+   },
+   "featured": true
+  },
+  {
+   "id": "laundry",
+   "label": "Washer & dryer",
+   "icon": "🧺",
+   "category": "Laundry",
+   "roomId": "utility-1",
+   "position": [
+    4.01,
+    1.12,
+    -0.52
+   ],
+   "description": "A small utility room has a washer/dryer. Washer, Dryer, Hangers.",
+   "effect": {
+    "type": "spin",
+    "position": [
+     4.01,
+     0.5,
+     -0.52
+    ]
+   },
+   "camera": {
+    "position": [
+     4.844,
+     5.989,
+     1.962
+    ],
+    "target": [
+     4.01,
+     1.12,
+     -0.52
+    ]
+   }
+  },
+  {
+   "id": "wifi",
+   "label": "High-speed Wi-Fi",
+   "icon": "📶",
+   "category": "Internet",
+   "roomId": "main",
+   "position": [
+    -4.15,
+    1.04,
+    -2.95
+   ],
+   "description": "There is high-speed Wi-Fi.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-06.jpg",
+   "effect": {
+    "type": "rings",
+    "position": [
+     -4.15,
+     1.04,
+     -2.95
+    ]
+   },
+   "camera": {
+    "position": [
+     0.53,
+     1.55,
+     0.08
+    ],
+    "target": [
+     -4.15,
+     1.04,
+     -2.95
+    ]
+   }
+  },
+  {
+   "id": "climate",
+   "label": "AC & heating",
+   "icon": "❄️",
+   "category": "Comfort",
+   "roomId": "main",
+   "position": [
+    -4.34,
+    2.38,
+    -3.2
+   ],
+   "description": "Split-type ductless heating and cooling keep the space comfortable in every season. Heating - split type ductless system.",
+   "effect": {
+    "type": "air",
+    "position": [
+     -4.34,
+     2.38,
+     -3.2
+    ]
+   },
+   "camera": {
+    "position": [
+     0.53,
+     1.55,
+     0.08
+    ],
+    "target": [
+     -4.34,
+     1.62,
+     -3.2
+    ]
+   }
+  },
+  {
+   "id": "lock",
+   "label": "Self check-in",
+   "icon": "🔐",
+   "category": "Entry",
+   "roomId": "main",
+   "position": [
+    -4.31,
+    1.38,
+    -1.8
+   ],
+   "description": "Guests check themselves in with a digital keypad lock on the front door. Private entrance, Self check-in, Smart lock.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-07.jpg",
+   "effect": {
+    "type": "door",
+    "position": [
+     -4.65,
+     1.2,
+     -1.8
+    ]
+   },
+   "camera": {
+    "position": [
+     0.53,
+     1.55,
+     0.08
+    ],
+    "target": [
+     -4.31,
+     1.38,
+     -1.8
+    ]
+   }
+  },
+  {
+   "id": "sculptural",
+   "label": "Sculptural walls & built-ins",
+   "icon": "✨",
+   "category": "Signature detail",
+   "roomId": "main",
+   "position": [
+    -3.85,
+    1.72,
+    0.09
+   ],
+   "description": "A sculptural mini-house. Sculptural white walls and custom built-ins give this 570-square-foot mini-house its distinctive shape. Owl Hill House is an organically shaped structure built by a group of sculptors in the early 1980's and recently renovated by one of its original creators.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-08.jpg",
+   "effect": {
+    "type": "shimmer",
+    "position": [
+     -3.85,
+     1.72,
+     0.09
+    ]
+   },
+   "camera": {
+    "position": [
+     0.53,
+     1.55,
+     -3.68
+    ],
+    "target": [
+     -3.85,
+     1.62,
+     0.09
+    ]
+   },
+   "featured": true
+  },
+  {
+   "id": "fire-pit",
+   "label": "Fire pit",
+   "icon": "🔥",
+   "category": "Outdoor",
+   "roomId": "outdoor-1",
+   "position": [
+    -3.85,
+    0.82,
+    2.66
+   ],
+   "description": "Gather around the fire pit under the trees.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-05.jpg",
+   "effect": {
+    "type": "fire",
+    "position": [
+     -3.85,
+     0.2,
+     2.66
+    ]
+   },
+   "camera": {
+    "position": [
+     1.2,
+     3.5,
+     6.7
+    ],
+    "target": [
+     -3.85,
+     0.8,
+     2.66
+    ]
+   },
+   "featured": true
+  },
+  {
+   "id": "backyard",
+   "label": "Backyard & trees",
+   "icon": "🌲",
+   "category": "Outdoor",
+   "roomId": "outdoor-1",
+   "position": [
+    0.35,
+    1.45,
+    1.2
+   ],
+   "description": "It is set in a tranquil clearing surrounded by beautiful trees on a private Vermont dirt road, and is the perfect base for exploring northern Berkshire County's cultural gems and southern Vermont's picturesque towns and natural beauty, or to just relax and leave the rectilinear world behind. Backyard.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-09.jpg",
+   "effect": {
+    "type": "leaves",
+    "position": [
+     -0.15,
+     1.9,
+     1.4
+    ]
+   },
+   "camera": {
+    "position": [
+     1.2,
+     3.5,
+     6.7
+    ],
+    "target": [
+     0.35,
+     1.25,
+     1.2
+    ]
+   }
+  },
+  {
+   "id": "parking",
+   "label": "Free parking",
+   "icon": "🚗",
+   "category": "Parking",
+   "roomId": "outdoor-1",
+   "position": [
+    6.85,
+    1,
+    4.7
+   ],
+   "description": "It is set in a tranquil clearing surrounded by beautiful trees on a private Vermont dirt road, and is the perfect base for exploring northern Berkshire County's cultural gems and southern Vermont's picturesque towns and natural beauty, or to just relax and leave the rectilinear world behind. Free parking on premises.",
+   "photo": "/listings/35160747-cozy-vermont-mini-house/photos/photo-10.jpg",
+   "effect": {
+    "type": "ping",
+    "position": [
+     6.85,
+     0.08,
+     4.7
+    ]
+   },
+   "camera": {
+    "position": [
+     1.2,
+     3.5,
+     6.7
+    ],
+    "target": [
+     6.85,
+     0.8,
+     4.7
+    ]
+   }
+  }
+ ],
+ "doorways": [
+  {
+   "x": -4.65,
+   "z": -1.8,
+   "w": 0.66,
+   "d": 1.05
+  },
+  {
+   "x": 0.95,
+   "z": -2.5,
+   "w": 0.66,
+   "d": 1.1
+  },
+  {
+   "x": 3.45,
+   "z": -0.05,
+   "w": 0.66,
+   "d": 1.1
+  },
+  {
+   "x": 2.2,
+   "z": -0.9,
+   "w": 1.1,
+   "d": 0.66
+  },
+  {
+   "x": -1.85,
+   "z": 0.5,
+   "w": 2.45,
+   "d": 0.66
+  }
+ ],
+ "cameras": {
+  "overview": {
+   "position": [
+    3.57,
+    11.375,
+    13.16
+   ],
+   "target": [
+    0,
+    0.5,
+    0.3
+   ]
+  },
+  "intro": {
+   "position": [
+    8.925,
+    21.45,
+    21.245
+   ],
+   "target": [
+    0,
+    1.4,
+    0
+   ]
+  },
+  "rooms": {
+   "main": {
+    "position": [
+     -1.57,
+     4.1,
+     0.768
+    ],
+    "target": [
+     -1.85,
+     0.85,
+     -1.8
+    ]
+   },
+   "bedroom-1": {
+    "position": [
+     2.875,
+     4.1,
+     -0.52
+    ],
+    "target": [
+     2.7,
+     0.85,
+     -2.5
+    ]
+   },
+   "bathroom-1": {
+    "position": [
+     2.325,
+     4.2,
+     1.9
+    ],
+    "target": [
+     2.2,
+     0.85,
+     0.2
+    ]
+   },
+   "utility-1": {
+    "position": [
+     4.44,
+     4.693,
+     1.454
+    ],
+    "target": [
+     4.35,
+     0.85,
+     -0.05
+    ]
+   },
+   "outdoor-1": {
+    "position": [
+     -1.84,
+     4.144,
+     5.036
+    ],
+    "target": [
+     -2.15,
+     0.85,
+     2.3
+    ]
+   }
+  },
+  "walkSpawns": {
+   "main": {
+    "position": [
+     -3.75,
+     1.55,
+     -1.8
+    ],
+    "yaw": -1.571
+   },
+   "bedroom-1": {
+    "position": [
+     1.65,
+     1.55,
+     -2.5
+    ],
+    "yaw": -1.571
+   },
+   "bathroom-1": {
+    "position": [
+     2.95,
+     1.55,
+     0.05
+    ],
+    "yaw": 1.768
+   },
+   "utility-1": {
+    "position": [
+     3.85,
+     1.55,
+     -0.05
+    ],
+    "yaw": -1.571
+   },
+   "outdoor-1": {
+    "position": [
+     -2.039,
+     1.55,
+     1.634
+    ],
+    "yaw": 2.086
+   }
+  }
+ },
+ "tour": [
+  {
+   "pose": {
+    "position": [
+     3.57,
+     11.375,
+     13.16
+    ],
+    "target": [
+     0,
+     0.5,
+     0.3
+    ]
+   },
+   "caption": "Entire home · Pownal, Vermont, United States",
+   "title": "Cozy Vermont mini-house"
+  },
+  {
+   "roomId": "main",
+   "pose": {
+    "position": [
+     -1.57,
+     4.1,
+     0.768
+    ],
+    "target": [
+     -1.85,
+     0.85,
+     -1.8
+    ]
+   },
+   "caption": "There is a main space with a seating area, a sleeping nook with a queen-sized bed, and a kitchen.",
+   "title": "Living · Kitchen · Dining"
+  },
+  {
+   "roomId": "bedroom-1",
+   "pose": {
+    "position": [
+     2.875,
+     4.1,
+     -0.52
+    ],
+    "target": [
+     2.7,
+     0.85,
+     -2.5
+    ]
+   },
+   "caption": "Queen bed (1 queen bed).",
+   "title": "Bedroom · Queen bed"
+  },
+  {
+   "roomId": "bathroom-1",
+   "pose": {
+    "position": [
+     2.325,
+     4.2,
+     1.9
+    ],
+    "target": [
+     2.2,
+     0.85,
+     0.2
+    ]
+   },
+   "caption": "The bathroom has a custom-made bench and a shower.",
+   "title": "Bathroom"
+  },
+  {
+   "roomId": "utility-1",
+   "pose": {
+    "position": [
+     4.44,
+     4.693,
+     1.454
+    ],
+    "target": [
+     4.35,
+     0.85,
+     -0.05
+    ]
+   },
+   "caption": "A small utility room has a washer/dryer.",
+   "title": "Utility · Laundry"
+  },
+  {
+   "roomId": "outdoor-1",
+   "pose": {
+    "position": [
+     -1.84,
+     4.144,
+     5.036
+    ],
+    "target": [
+     -2.15,
+     0.85,
+     2.3
+    ]
+   },
+   "caption": "It is set in a tranquil clearing surrounded by beautiful trees on a private Vermont dirt road, and is the perfect base for exploring northern Berkshire County's…",
+   "title": "Backyard · Fire pit"
+  },
+  {
+   "hotspotId": "kitchen",
+   "pose": {
+    "position": [
+     0.53,
+     1.55,
+     0.08
+    ],
+    "target": [
+     -3.224,
+     1.34,
+     -3.76
+    ]
+   },
+   "caption": "There is a main space with a seating area, a sleeping nook with a queen-sized bed, and a kitchen. Kitchen, Refrigerator, Cooking basics, Dishes and silverware, Stove,…",
+   "title": "🍳 Kitchen"
+  },
+  {
+   "hotspotId": "sleeping",
+   "pose": {
+    "position": [
+     3.33,
+     4.4,
+     0.09
+    ],
+    "target": [
+     2.7,
+     1.25,
+     -2.735
+    ]
+   },
+   "caption": "Sleeping arrangement — Bedroom: 1 queen bed. Essentials, Hangers.",
+   "title": "🛏️ Queen bed"
+  },
+  {
+   "hotspotId": "bathroom",
+   "pose": {
+    "position": [
+     2.75,
+     5.298,
+     2.45
+    ],
+    "target": [
+     1.45,
+     1.3,
+     0.8
+    ]
+   },
+   "caption": "The bathroom has a custom-made bench and a shower. Shampoo, Body soap, Hot water.",
+   "title": "🚿 Shower & bath"
+  },
+  {
+   "hotspotId": "sculptural",
+   "pose": {
+    "position": [
+     0.53,
+     1.55,
+     -3.68
+    ],
+    "target": [
+     -3.85,
+     1.62,
+     0.09
+    ]
+   },
+   "caption": "A sculptural mini-house. Sculptural white walls and custom built-ins give this 570-square-foot mini-house its distinctive shape. Owl Hill House is an organically shaped…",
+   "title": "✨ Sculptural walls & built-ins"
+  },
+  {
+   "hotspotId": "fire-pit",
+   "pose": {
+    "position": [
+     1.2,
+     3.5,
+     6.7
+    ],
+    "target": [
+     -3.85,
+     0.8,
+     2.66
+    ]
+   },
+   "caption": "Gather around the fire pit under the trees.",
+   "title": "🔥 Fire pit"
+  }
+ ],
+ "bounds": {
+  "minX": -5.25,
+  "maxX": 5.25,
+  "minZ": -4.1,
+  "maxZ": 4.1
+ },
+ "photos": [
+  {
+   "file": "/listings/35160747-cozy-vermont-mini-house/photos/photo-01.jpg",
+   "alt": "Kitchen — Cozy Vermont mini-house"
+  },
+  {
+   "file": "/listings/35160747-cozy-vermont-mini-house/photos/photo-02.jpg",
+   "alt": "Queen bed — Cozy Vermont mini-house"
+  },
+  {
+   "file": "/listings/35160747-cozy-vermont-mini-house/photos/photo-03.jpg",
+   "alt": "Shower & bath — Cozy Vermont mini-house"
+  },
+  {
+   "file": "/listings/35160747-cozy-vermont-mini-house/photos/photo-06.jpg",
+   "alt": "High-speed Wi-Fi — Cozy Vermont mini-house"
+  },
+  {
+   "file": "/listings/35160747-cozy-vermont-mini-house/photos/photo-07.jpg",
+   "alt": "Self check-in — Cozy Vermont mini-house"
+  },
+  {
+   "file": "/listings/35160747-cozy-vermont-mini-house/photos/photo-08.jpg",
+   "alt": "Sculptural walls & built-ins — Cozy Vermont mini-house"
+  },
+  {
+   "file": "/listings/35160747-cozy-vermont-mini-house/photos/photo-05.jpg",
+   "alt": "Fire pit — Cozy Vermont mini-house"
+  },
+  {
+   "file": "/listings/35160747-cozy-vermont-mini-house/photos/photo-09.jpg",
+   "alt": "Backyard & trees — Cozy Vermont mini-house"
+  },
+  {
+   "file": "/listings/35160747-cozy-vermont-mini-house/photos/photo-10.jpg",
+   "alt": "Free parking — Cozy Vermont mini-house"
+  },
+  {
+   "file": "/listings/35160747-cozy-vermont-mini-house/photos/photo-04.jpg",
+   "alt": "Utility · Laundry — Cozy Vermont mini-house"
+  }
+ ],
+ "links": {
+  "airbnb": "https://www.airbnb.com/rooms/35160747"
+ }
+}

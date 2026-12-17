@@ -18,17 +18,11 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
-
-body {
-  margin: 0;
+/* Body/base resets live in app/globals.css so the Next.js home page can scroll.
+   The walkthrough itself is fixed to the viewport and locks body scrolling. */
+body.walkthrough-active {
   overflow: hidden;
   background: linear-gradient(180deg, #b9d6e8 0%, #f3f0e6 72%);
-  color: var(--ink);
 }
 
 /* ------------------------------------------------------------------ */

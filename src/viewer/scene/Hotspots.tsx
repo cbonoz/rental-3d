@@ -1,6 +1,6 @@
 import { Html } from "@react-three/drei";
-import type { SceneSpec } from "../../shared/schema.ts";
-import { useViewer } from "../store.ts";
+import type { SceneSpec } from "../../shared/schema";
+import { useViewer } from "../store";
 
 export function Hotspots({ spec }: { spec: SceneSpec }) {
   const phase = useViewer((s) => s.phase);

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   extractDeferredState,
   fetchListing,
@@ -8,8 +8,8 @@ import {
   findPdp,
   normalizeListing,
   validateListingUrl,
-} from "../src/pipeline/fetch.ts";
-import { ListingSchema, type Listing } from "../src/shared/schema.ts";
+} from "../src/pipeline/fetch";
+import { ListingSchema, type Listing } from "../src/shared/schema";
 
 const FIXTURE_DIR = path.resolve(process.cwd(), "fixtures/airbnb-35160747");
 const deferred = JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, "deferred-state.json"), "utf8"));
@@ -81,16 +81,13 @@ describe("fetch / parse", () => {
 
 describe("network fetch (opt-in)", () => {
   const runLive = process.env.LIVE_AIRBNB_TEST === "1";
-  it.skipIf(!runLive)(
-    "fetches https://www.airbnb.com/rooms/35160747 live",
-    async () => {
-      const res = await fetchListing("https://www.airbnb.com/rooms/35160747");
-      const listing: Listing = res.listing;
-      expect(listing.id).toBe("35160747");
-      expect(listing.title.length).toBeGreaterThan(0);
-      expect(listing.photos.length).toBeGreaterThan(0);
-      expect(listing.amenities.length).toBeGreaterThan(0);
-    },
-    30_000
-  );
+  it("fetches https://www.airbnb.com/rooms/35160747 live (opt-in: LIVE_AIRBNB_TEST=1)", async () => {
+    if (!runLive) return;
+    const res = await fetchListing("https://www.airbnb.com/rooms/35160747");
+    const listing: Listing = res.listing;
+    expect(listing.id).toBe("35160747");
+    expect(listing.title.length).toBeGreaterThan(0);
+    expect(listing.photos.length).toBeGreaterThan(0);
+    expect(listing.amenities.length).toBeGreaterThan(0);
+  }, 30_000);
 });

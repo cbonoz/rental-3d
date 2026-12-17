@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { ListingSchema, SceneSpecSchema } from "../src/shared/schema.ts";
-import { analyzeListing } from "../src/pipeline/analyze.ts";
-import { buildSceneSpec, slugify } from "../src/pipeline/scene.ts";
-import { collectPhotoUrls, localizePhotos } from "../src/pipeline/emit.ts";
+import { describe, expect, it } from "bun:test";
+import { ListingSchema, SceneSpecSchema } from "../src/shared/schema";
+import { analyzeListing } from "../src/pipeline/analyze";
+import { buildSceneSpec, slugify } from "../src/pipeline/scene";
+import { collectPhotoUrls, localizePhotos } from "../src/pipeline/emit";
 
 const FIXTURE_DIR = path.resolve(process.cwd(), "fixtures/airbnb-35160747");
 const listing = ListingSchema.parse(
@@ -121,7 +121,7 @@ describe("buildSceneSpec", () => {
     };
     for (const h of spec.hotspots) expect(h.effect.type).not.toBe("none");
     for (const h of spec.hotspots) {
-      expect(h.effect.type).toBe(expectedEffects[h.id]);
+      expect(String(h.effect.type)).toBe(expectedEffects[h.id]);
       expect(h.description.length).toBeGreaterThan(20);
       expect(h.label.length).toBeGreaterThan(2);
       expect(h.position.every(Number.isFinite)).toBe(true);

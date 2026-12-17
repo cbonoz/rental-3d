@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { ListingSchema } from "../src/shared/schema.ts";
-import { analyzeListing } from "../src/pipeline/analyze.ts";
-import { solveFloorPlan, type FloorPlan, type RoomHint } from "../src/pipeline/layout.ts";
+import { describe, expect, it } from "bun:test";
+import { ListingSchema } from "../src/shared/schema";
+import { analyzeListing } from "../src/pipeline/analyze";
+import { solveFloorPlan, type FloorPlan, type RoomHint } from "../src/pipeline/layout";
 
 const FIXTURE_DIR = path.resolve(process.cwd(), "fixtures/airbnb-35160747");
 const listing = ListingSchema.parse(

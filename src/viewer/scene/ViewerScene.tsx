@@ -1,12 +1,12 @@
 import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
-import type { Palette, SceneSpec } from "../../shared/schema.ts";
-import { House } from "./House.tsx";
-import { Hotspots } from "./Hotspots.tsx";
-import { Effects } from "./Effects.tsx";
-import { CameraRig } from "./CameraRig.tsx";
-import { grassTexture } from "../textures.ts";
+import type { Palette, SceneSpec } from "../../shared/schema";
+import { House } from "./House";
+import { Hotspots } from "./Hotspots";
+import { Effects } from "./Effects";
+import { CameraRig } from "./CameraRig";
+import { grassTexture } from "../textures";
 
 function Ground({ palette }: { palette: Palette }) {
   const tex = useMemo(() => grassTexture(palette.grass, 46, 46), [palette.grass]);

@@ -1,14 +1,14 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import type { Opening, Palette, Room, SceneSpec, Wall } from "../../shared/schema.ts";
-import { useViewer } from "../store.ts";
+import type { Opening, Palette, Room, SceneSpec, Wall } from "../../shared/schema";
+import { useViewer } from "../store";
 import {
   deckTexture,
   tileTexture,
   woodFloorTexture,
-} from "../textures.ts";
-import { PropView } from "./Props.tsx";
+} from "../textures";
+import { PropView } from "./Props";
 
 export function House({ spec }: { spec: SceneSpec }) {
   const viewMode = useViewer((s) => s.viewMode);

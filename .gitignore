@@ -1,9 +1,12 @@
 node_modules
 .cache
-.viewer-dist
-dist
 .smoke
+.next
+.vercel
+out
+dist
 .DS_Store
 *.log
-out
-fixtures/**/photos
+*.tsbuildinfo
+next-env.d.ts
+.env*

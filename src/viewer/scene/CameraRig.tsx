@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import type { SceneSpec } from "../../shared/schema.ts";
-import { useViewer } from "../store.ts";
-import { bindWalkKeys, resetWalkInput, walkInput } from "../walkInput.ts";
+import type { SceneSpec } from "../../shared/schema";
+import { useViewer } from "../store";
+import { bindWalkKeys, resetWalkInput, walkInput } from "../walkInput";
 
 const EYE = 1.55;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));

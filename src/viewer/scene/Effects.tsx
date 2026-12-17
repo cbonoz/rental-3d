@@ -1,8 +1,8 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import type { SceneSpec, Vec3 } from "../../shared/schema.ts";
-import { useViewer } from "../store.ts";
+import type { SceneSpec, Vec3 } from "../../shared/schema";
+import { useViewer } from "../store";
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
