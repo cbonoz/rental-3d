@@ -1,0 +1,9 @@
+node_modules
+.cache
+.viewer-dist
+dist
+.smoke
+.DS_Store
+*.log
+out
+fixtures/**/photos
